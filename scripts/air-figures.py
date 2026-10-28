@@ -294,11 +294,11 @@ def sizes():
     ]
     total = sum(s[2] for s in sets)
     mx = max(s[2] for s in sets)
-    rows = []
+    rows, KEY = [], ' class="k"'  # the one set the first picture needs
     for name, note, b, fid in sets:
         mb = b / 1e6
         rows.append(f'<div class="hb"><span class="hb-l">{esc(name)}<small>{esc(note)}</small></span>'
-                    f'<span class="hb-t"><i style="width:{100 * b / mx:.1f}%;background:{INK[fid]}"></i></span>'
+                    f'<span class="hb-t"><i style="width:{100 * b / mx:.1f}%"{KEY if name == "Global snapshot" else ""}></i></span>'
                     f'<span class="hb-v">{mb:,.1f} MB</span></div>')
     FIGS['sizes'] = '<div class="hbars">' + ''.join(rows) + f'<p class="hb-total">{total / 1e6:,.0f} MB compressed in all. The first picture only needs the {sets[0][2] / 1e6:.1f} MB global snapshot. The frames load once it’s on screen.</p></div>'
     return total, sets
@@ -408,11 +408,194 @@ def offsets():
                           'The 15 global plates inside one lattice cell. Each sits 0.26 lattice units from the centre, at 90 degrees plus 137.5 degrees times its catalogue index.',
                           'chart-svg')
 
+# ---------- colour helpers for the new figures ----------------------------------------------------------
+def from_lab(L, a, b):
+    l = (L + .3963377774 * a + .2158037573 * b) ** 3; m = (L - .1055613458 * a - .0638541728 * b) ** 3; s_ = (L - .0894841775 * a - 1.291485548 * b) ** 3
+    lin = (4.0767416621 * l - 3.3077115913 * m + .2309699292 * s_, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s_, -.0041960863 * l - .7034186147 * m + 1.707614701 * s_)
+    enc = lambda c: 12.92 * c if c <= .0031308 else 1.055 * c ** (1 / 2.4) - .055
+    return '#' + ''.join(f'{round(min(1, max(0, enc(c))) * 255):02x}' for c in lin)
+
+def rgb(h):
+    return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+
+def tohex(c):
+    return '#' + ''.join(f'{round(min(255, max(0, v))):02x}' for v in c)
+
+def ring_path(r, X, Y, step=0):
+    # SVG path for one land ring. A jump across the date line starts a new subpath instead of drawing a line over the map.
+    out, last = [], None
+    for lon, lat in r:
+        q = (X(lon), Y(lat))
+        if last is not None and step and math.dist(q, last[1]) <= step:
+            continue
+        cmd = 'M' if last is None or abs(lon - last[0]) > 90 else 'L'
+        out.append(f'{cmd}{q[0]:.1f} {q[1]:.1f}'); last = (lon, q)
+    return ''.join(out)
+
+INK_L = sum(oklab(f['colour'])[0] for f in FIELDS.values()) / len(FIELDS)  # shared ink lightness, as in GlobalAirLayer.js
+
+def app_ink(fid):  # how the app prints one ink: its own hue and chroma at the shared lightness
+    _, a, b = oklab(INK[fid])
+    return from_lab(INK_L, a, b)
+
+# ---------- ink mixing: one overlap, three ways --------------------------------------------------------
+def mixcmp():
+    def app_mix(f1, f2):
+        (_, a1, b1), (_, a2, b2) = oklab(INK[f1]), oklab(INK[f2])
+        c1, c2 = math.hypot(a1, b1), math.hypot(a2, b2)
+        a, b = (a1 + a2) / 2, (b1 + b2) / 2  # mean of hue x chroma, as the ink pass sums it
+        m, chroma = math.hypot(a, b), (c1 + c2) / 2
+        return from_lab(INK_L, a / m * chroma, b / m * chroma)
+    methods = [('Average in sRGB', lambda f1, f2: tohex([(x + y) / 2 for x, y in zip(rgb(app_ink(f1)), rgb(app_ink(f2)))])),
+               ('Multiply', lambda f1, f2: tohex([x * y / 255 for x, y in zip(rgb(app_ink(f1)), rgb(app_ink(f2)))])),
+               ('OKLab, like the app', app_mix)]
+    pairs = [('pm2_5', 'dust'), ('dust', 'nitrogen_dioxide'), ('pm2_5', 'nitrogen_dioxide')]
+    Wd, row, top = 880, 92, 70
+    Hd = top + row * len(pairs) + 10
+    body = [f'<rect class="plate-r" x="0" y="0" width="{Wd}" height="{Hd}" rx="12"/>']
+    cols = [330, 520, 710]
+    body.append(f'<rect x="{cols[2] - 86}" y="16" width="172" height="{Hd - 32}" rx="10" class="mx-k"/>')
+    for (name, _), x in zip(methods, cols):
+        body.append(t(x, 44, name, 'pt' if x == cols[2] else 'pa', 'middle'))
+    for i, (f1, f2) in enumerate(pairs):
+        cy = top + row * i + row / 2
+        body.append(f'<circle cx="34" cy="{cy - 9}" r="6" fill="{app_ink(f1)}"/><circle cx="34" cy="{cy + 11}" r="6" fill="{app_ink(f2)}"/>')
+        body.append(t(48, cy - 5, SHORT[f1], 'pt') + t(48, cy + 15, SHORT[f2], 'pt'))
+        for j, ((_, fn), x) in enumerate(zip(methods, cols)):
+            cid = f'mx{i}{j}'
+            body.append(f'<clipPath id="{cid}"><circle cx="{x - 18}" cy="{cy}" r="30"/></clipPath>')
+            body.append(f'<circle cx="{x - 18}" cy="{cy}" r="30" fill="{app_ink(f1)}"/><circle cx="{x + 18}" cy="{cy}" r="30" fill="{app_ink(f2)}"/>')
+            body.append(f'<circle cx="{x + 18}" cy="{cy}" r="30" fill="{fn(f1, f2)}" clip-path="url(#{cid})"/>')
+    FIGS['mixcmp'] = svg(Wd, Hd, ''.join(body),
+                         'Two overlapping ink discs for three pairs of inks, mixed three ways. Averaging in sRGB gives a duller middle, multiplying gives a dark one. '
+                         'Mixing in OKLab with the chroma put back, as the app does, keeps the overlap as bright as the inks.', 'chart-svg')
+
+# ---------- plate offsets: switching plates off leaves the others where they were ----------------------
+def offsets_states():
+    golden = math.pi * (3 - math.sqrt(5))
+    ks = {fid: k for k, fid in enumerate(ORDER)}
+    show = ['pm2_5', 'nitrogen_dioxide', 'dust']
+    states = [set(show), {'pm2_5', 'dust'}, {'dust'}]
+    Wd, Hd, unit = 880, 200, 120
+    body = [f'<rect class="plate-r" x="0" y="0" width="{Wd}" height="{Hd}" rx="12"/>',
+            t(24, 30, 'One cell, plates turned off one at a time', 'pa')]
+    xs = [250, 470, 690]
+    for n, (x, on) in enumerate(zip(xs, states)):
+        cy = 108
+        body.append(f'<circle class="cell" cx="{x}" cy="{cy}" r="{unit / 2}"/>')
+        for fid in show:
+            a = math.pi / 2 + golden * ks[fid]
+            px, py = x + 0.26 * unit * math.cos(a), cy - 0.26 * unit * math.sin(a)
+            if fid in on:
+                body.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="11" fill="{INK[fid]}"/>')
+            else:
+                body.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="10" fill="none" stroke="{INK[fid]}" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="3 3"/>')
+        body.append(t(x, cy + unit / 2 + 22, f'{len(on)} on', 'pt', 'middle'))
+        if n:
+            body.append(f'<path d="M{xs[n - 1] + 78} {cy}H{x - 78}" stroke="#e4ebd94d" stroke-width="1.5" marker-end="url(#ah)"/>')
+    for i, fid in enumerate(show):
+        body.append(f'<circle cx="{40 + i * 0}" cy="{78 + i * 26}" r="6" fill="{INK[fid]}"/>' + t(54, 82 + i * 26, SHORT[fid], 'pt'))
+    FIGS['offstates'] = svg(Wd, Hd, ''.join(body),
+                            'One lattice cell with PM2.5, NO2 and dust on, then NO2 off, then PM2.5 off. The dots that stay on never move.', 'chart-svg')
+
+# ---------- data study: PM2.5 x CO in 5 degree tiles, redrawn from the study's own numbers -------------
+RAMP = [(-1, .62, .16, 295), (-.6, .68, .13, 255), (-.25, .71, .07, 215), (0, .72, .01, 150), (.25, .75, .07, 100), (.6, .76, .13, 70), (1, .69, .17, 35)]
+def ramp(v):
+    v = max(-1, min(1, v))
+    for (x0, l0, c0, h0), (x1, l1, c1, h1) in zip(RAMP, RAMP[1:]):
+        if v <= x1:
+            k = (v - x0) / (x1 - x0)
+            L, C, h = l0 + (l1 - l0) * k, c0 + (c1 - c0) * k, h0 + (h1 - h0) * k
+            return from_lab(L, C * math.cos(math.radians(h)), C * math.sin(math.radians(h)))
+    return from_lab(*RAMP[-1][1:2], 0, 0)
+
+def cotiles():
+    M = jload(APP, 'analysis', 'results.json')['maps']
+    T, data = M['tile'], M['pmco']
+    Wd = 880; k = Wd / 360; Hm = 180 * k
+    X = lambda lon: (lon + 180) * k
+    Y = lambda lat: (90 - lat) * k
+    body = [f'<rect class="plate-r" x="0" y="0" width="{Wd}" height="{Hm + 86:.0f}" rx="12"/>']
+    # coastlines, thinned to about one point per 1.5 px
+    paths = [ring_path(r, X, Y, 1.5) for r in land_rings(-180, 180, -90, 90) if len(r) > 3]
+    body.append(f'<path d="{"".join(paths)}" class="co-land"/>')
+    coast = f'<path d="{"".join(paths)}" class="co-coast"/>'  # drawn again over the dots, so the map keeps its shape
+    cell = T * k
+    for i, row_ in enumerate(data):
+        for j, v in enumerate(row_):
+            if v is None:
+                continue
+            r = cell * .44 * math.sqrt(abs(v))
+            if r < .5:
+                continue
+            cx, cy = X(-180 + j * T + T / 2), Y(-90 + i * T + T / 2)
+            body.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.2f}" fill="{ramp(v)}"/>')
+    body.append(coast)
+    # key, at the map's own scale
+    y0 = Hm + 34
+    x = 24
+    body.append(t(x, y0 - 8, 'How strongly they rank together', 'pa'))
+    for v in (.25, .5, 1):
+        r = cell * .44 * math.sqrt(v)
+        body.append(f'<circle cx="{x + r:.1f}" cy="{y0 + 14}" r="{r:.2f}" fill="{ramp(.6)}"/>')
+        body.append(t(x + 2 * r + 6, y0 + 18, f'{v:g}', 'pt')); x += 2 * r + 44
+    gx = 420
+    stops = ''.join(f'<stop offset="{(v + 1) / 2:.3f}" stop-color="{ramp(v)}"/>' for v, *_ in RAMP)
+    body.append(f'<defs><linearGradient id="coramp">{stops}</linearGradient></defs>')
+    body.append(t(gx, y0 - 8, 'Colour', 'pa'))
+    body.append(t(gx, y0 + 18, 'Opposite', 'pt') + f'<rect x="{gx + 70}" y="{y0 + 8}" width="220" height="12" rx="3" fill="url(#coramp)"/>' + t(gx + 300, y0 + 18, 'Together', 'pt'))
+    FIGS['cotiles'] = svg(Wd, round(Hm + 86), ''.join(body),
+                          'World map of 5 degree tiles. Red dots, where PM2.5 and carbon monoxide rise together, cluster over South and East Asia, Central Africa and South America. '
+                          'Violet dots, where one rises as the other falls, are mostly over the oceans.', 'chart-svg')
+
+# ---------- where the ISS photo was taken ---------------------------------------------------------------
+def isslocator():
+    lon0, lon1, lat0, lat1 = -20, 55, -37, 38
+    Wd = 240; k = Wd / (lon1 - lon0); Hd = (lat1 - lat0) * k
+    X = lambda lon: (lon - lon0) * k
+    Y = lambda lat: (lat1 - lat) * k
+    paths = ''.join(ring_path(r, X, Y) for r in land_rings(lon0, lon1, lat0, lat1))
+    body = f'<clipPath id="locclip"><rect width="{Wd}" height="{Hd:.0f}" rx="8"/></clipPath><path d="{paths}" class="loc-fill" clip-path="url(#locclip)"/><circle cx="{X(22):.1f}" cy="{Y(-7):.1f}" r="11" class="loc-ring"/><circle cx="{X(22):.1f}" cy="{Y(-7):.1f}" r="2.5" class="loc-dot"/>'
+    FIGS['issloc'] = svg(Wd, round(Hd), body, 'Map of Africa with a ring over the southern Congo basin, where the photo was taken.', 'loc-svg')
+
+# ---------- event cards: until 17 October you needed the month too ------------------------------------
+def catch():
+    c = next(c for c in jload(APP, 'src', 'cards', 'deck.json') if c['id'] == 'canada-2023')
+    lon0, lon1, lat0, lat1 = -100, -52, 34, 62
+    pw = 300; k = pw / (lon1 - lon0); ph = (lat1 - lat0) * k
+    X = lambda lon: (lon - lon0) * k
+    Y = lambda lat: (lat1 - lat) * k
+    land = ''.join(ring_path(r, X, Y) for r in land_rings(lon0, lon1, lat0, lat1))
+    foot = 'M' + 'L'.join(f'{X(a):.1f} {Y(b):.1f}' for a, b in c['footprint']) + 'Z'
+    buf = c['bufferKm'] / 111 * k * 2  # 300 km either side of the edge, at this map's scale
+    month = int(c['months'][0][5:])
+    def panel(x0, title, months):
+        out = [f'<g transform="translate({x0} 0)">', t(0, 16, title, 'lb'),
+               f'<g transform="translate(0 30)"><rect class="plate-r" width="{pw}" height="{ph:.0f}" rx="10"/>',
+               f'<clipPath id="cl{x0}"><rect width="{pw}" height="{ph:.0f}" rx="10"/></clipPath><g clip-path="url(#cl{x0})">',
+               f'<path d="{land}" class="loc-land"/>',
+               f'<path d="{foot}" class="catch-buf" stroke-width="{buf:.1f}"/><path d="{foot}" class="catch-foot"/>',
+               f'<circle cx="{X(c["sourcePoint"][0]):.1f}" cy="{Y(c["sourcePoint"][1]):.1f}" r="3" class="loc-dot"/></g></g>']
+        my = 30 + ph + 22
+        cw = pw / 12
+        for m in range(12):
+            lit = m + 1 in months
+            out.append(f'<rect x="{m * cw + 1:.1f}" y="{my:.0f}" width="{cw - 2:.1f}" height="22" rx="4" class="{"mo-on" if lit else "mo-off"}"/>')
+            out.append(t(m * cw + cw / 2, my + 15, 'JFMAMJJASOND'[m], 'mo-t' + (' on' if lit else ''), 'middle'))
+        out.append('</g>')
+        return ''.join(out)
+    Wd = 2 * pw + 120
+    body = panel(0, 'Until 16 October: the place and the month', {month}) + panel(pw + 120, 'From 17 October: the place is enough', set(range(1, 13)))
+    body += f'<path d="M{pw + 24} {30 + ph / 2:.0f}H{pw + 96}" class="l" marker-end="url(#ah)"/>'
+    FIGS['catch'] = svg(Wd, round(30 + ph + 22 + 22 + 4), body,
+                        'The Canadian wildfire card. Its catch area is the smoke footprint plus 300 km. Until 16 October you also had to be on June 2023; from 17 October any month counts.', 'chart-svg')
+
 # ---------- tests -----------------------------------------------------------------------------------------
-TEST_AREAS = [('Data', INK['nitrogen_dioxide'], ['airFrames', 'airProbe', 'fieldStats', 'nativeAsset', 'globalAir', 'nativeAir', 'weather']),
-              ('Drawing', INK['dust'], ['paintLayers', 'sphereSampling', 'sunPosition', 'cameraTransition']),
-              ('Interface', '#a9bccc', ['embedParams', 'readoutPref', 'settingsPref', 'places', 'placeName', 'userLocation', 'release-notes', 'stats']),
-              ('Cards', '#e3c76a', ['cards-collection', 'cards-deck', 'cards-recovery', 'cards-format', 'cards-share', 'cards-params', 'cards-sets'])]
+# Charts that aren't about pollutants use the accent and three greys (classes cat-k, cat-1..3), never the ink colours.
+TEST_AREAS = [('Data', 'cat-2', ['airFrames', 'airProbe', 'fieldStats', 'nativeAsset', 'globalAir', 'nativeAir', 'weather']),
+              ('Drawing', 'cat-1', ['paintLayers', 'sphereSampling', 'sunPosition', 'cameraTransition']),
+              ('Interface', 'cat-3', ['embedParams', 'readoutPref', 'settingsPref', 'places', 'placeName', 'userLocation', 'release-notes', 'stats']),
+              ('Cards', 'cat-k', ['cards-collection', 'cards-deck', 'cards-recovery', 'cards-format', 'cards-share', 'cards-params', 'cards-sets'])]
 def tests():
     counts = {}
     for name in os.listdir(os.path.join(APP, 'tests')):
@@ -433,9 +616,9 @@ def tests():
         x = L
         for f in sorted(fs, key=lambda f: -counts[f]):
             w = counts[f] * scale
-            body.append(f'<rect x="{x:.1f}" y="{y + 8}" width="{max(w - 2, 1):.1f}" height="20" rx="3" fill="{c}"><title>{f}.test.js: {counts[f]}</title></rect>')
+            body.append(f'<rect x="{x:.1f}" y="{y + 8}" width="{max(w - 2, 1):.1f}" height="20" rx="3" class="{c}"><title>{f}.test.js: {counts[f]}</title></rect>')
             if w > len(f) * 6.9 + 14:
-                body.append(t(x + 8, y + 22, f, 'tm-in'))
+                body.append(t(x + 8, y + 22, f, f'tm-in {c}-t'))
             x += w
         body.append(t(x + 8, y + 22, sum(counts[f] for f in fs), 'vl'))
     FIGS['tests'] = svg(Wd, 10 + row * len(TEST_AREAS), ''.join(body),
@@ -443,7 +626,7 @@ def tests():
     return total, len(counts)
 
 # ---------- commits ---------------------------------------------------------------------------------------
-AREAS = [('cards', 'Cards', '#e3c76a'), ('data', 'Data', INK['nitrogen_dioxide']), ('draw', 'Drawing', INK['dust']), ('product', 'Product', '#a9bccc')]
+AREAS = [('cards', 'Cards', 'cat-k'), ('data', 'Data', 'cat-2'), ('draw', 'Drawing', 'cat-1'), ('product', 'Product', 'cat-3')]
 def area_of(msg):
     m = msg.lower()
     if 'merge pull request' in m or 'card' in m or 'deck' in m or 'share' in m or "what's new" in m or 'collect' in m or 'review' in m:
@@ -474,14 +657,14 @@ def commits():
     Hd = 40 + tallest * (sq + gap) + B
     body = []
     for i, (k, name, c) in enumerate(AREAS):
-        body.append(f'<rect x="{L + i * 110}" y="4" width="11" height="11" rx="2" fill="{c}"/>' + t(L + 17 + i * 110, 14, name, 'lb'))
+        body.append(f'<rect x="{L + i * 110}" y="4" width="11" height="11" rx="2" class="{c}"/>' + t(L + 17 + i * 110, 14, name, 'lb'))
     base = Hd - B
     for i, d in enumerate(days):
         cx = L + col * i + col / 2
         items = sorted(stacks[d], key=lambda x: order[x[0]])
         for j, (a, msg) in enumerate(items):
             c = dict((k, cc) for k, _, cc in AREAS)[a]
-            body.append(f'<rect x="{cx - sq / 2:.1f}" y="{base - (j + 1) * (sq + gap):.1f}" width="{sq}" height="{sq}" rx="2" fill="{c}"><title>{esc(msg)}</title></rect>')
+            body.append(f'<rect x="{cx - sq / 2:.1f}" y="{base - (j + 1) * (sq + gap):.1f}" width="{sq}" height="{sq}" rx="2" class="{c}"><title>{esc(msg)}</title></rect>')
         body.append(t(cx, base + 18, d.strftime('%-d Oct'), 'ax', 'middle'))
         if items:
             body.append(t(cx, base - len(items) * (sq + gap) - 8, len(items), 'vl', 'middle'))
@@ -495,7 +678,7 @@ def visitors():
     s = jload(MEDIA, 'stats.json')
     daily = [d for d in s['daily'] if d['day'] <= '2026-10-19']
     mx = max(d['visitors'] for d in daily)
-    L, Wd, Hd, T, B = 30, 880, 220, 30, 34
+    L, Wd, Hd, T, B = 30, 880, 244, 54, 34
     col = (Wd - L - 10) / len(daily)
     Y = lambda v: T + (Hd - T - B) * (1 - v / mx)
     body = []
@@ -505,13 +688,18 @@ def visitors():
         body.append(t(x + col * .3, Y(d['visitors']) - 8, d['visitors'], 'vl', 'middle'))
         day = dt.date.fromisoformat(d['day'])
         body.append(t(x + col * .3, Hd - 12, day.strftime('%-d Oct'), 'ax', 'middle'))
-    FIGS['visits'] = svg(Wd, Hd, ''.join(body), 'Visitors per day from 11 to 19 October 2026: 64 on the first day, then between 4 and 27 a day.', 'chart-svg')
+    for day, note in (('2026-10-11', 'Analytics on'), ('2026-10-17', 'Sent to 31 people')):
+        i = next(k for k, d in enumerate(daily) if d['day'] == day)
+        x = L + i * col + col * .5
+        body.append(f'<path class="mark-l" d="M{x:.1f} 20V{Y(daily[i]["visitors"]) - 22:.1f}"/>' + t(x + 6, 14, note, 'ax mark-t'))
+    FIGS['visits'] = svg(Wd, Hd + 0, ''.join(body), 'Visitors per day from 11 to 19 October 2026: 64 on the first day, the day analytics went on, then between 4 and 27 a day. 11 on 17 October, the day it was sent to 31 people.', 'chart-svg')
 
-    def bars(items, mx, key=None):
+    def bars(items, mx, key=None, share=None):
         out = []
         for name, v in items:
             k = ' class="k"' if name == key else ''
-            out.append(f'<div class="hb"><span class="hb-l">{esc(name)}</span><span class="hb-t"><i style="width:{100 * v / mx:.1f}%"{k}></i></span><span class="hb-v">{v}</span></div>')
+            val = f'{v}<small>{100 * v / share:.0f}%</small>' if share else v
+            out.append(f'<div class="hb"><span class="hb-l">{esc(name)}</span><span class="hb-t"><i style="width:{100 * v / mx:.1f}%"{k}></i></span><span class="hb-v">{val}</span></div>')
         return ''.join(out)
     ref = {}
     for r in s['breakdowns']:
@@ -529,7 +717,7 @@ def visitors():
             ('Searched a place', sum(r['visitors'] for r in s['actions'] if r['group'] == 'Places searched'))]
     screens = {r['name']: r['visitors'] for r in s['breakdowns'] if r['dimension'] == 'Screens'}
     FIGS['sources'] = ('<div class="bars2"><div><h3>Where visitors came from</h3>' + bars(ref, ref[0][1], 'Reddit') +
-                       '</div><div><h3>What they did</h3>' + bars(used, used[0][1]) + '</div></div>')
+                       f'</div><div class="of-all"><h3>What they did, of {s["summary"]["visitors"]} visitors</h3>' + bars(used, s['summary']['visitors'], share=s['summary']['visitors']) + '</div></div>')
     return s, screens, acts
 
 # ---------- cards -----------------------------------------------------------------------------------------
@@ -556,19 +744,20 @@ def cards():
         dots = ''.join(f'<i style="width:{s}px;height:{s}px;background:{"currentColor" if i < level else "transparent"}"></i>' for i, s in enumerate((4, 6, 8)))
         st = c['stats']; unit = st['peak']['unit']
         stats = (f'<div><dt>Peak</dt><dd>{st["peak"]["value"]:,.0f}<small>{esc(unit)}</small></dd></div>'
-                 f'<div><dt>× WHO</dt><dd>{st["whoX"]["value"]:.1f}×</dd></div>'
+                 f'<div><dt>Avg × WHO</dt><dd>{st["whoX"]["value"]:.1f}×</dd></div>'
                  f'<div><dt>Area</dt><dd>{fmt_area(st["areaKm2"]["value"])}<small>km²</small></dd></div>'
                  f'<div><dt>Reach</dt><dd>{st["reachKm"]["value"]:,}<small>km</small></dd></div>')
         paras = ''.join(f'<p class="cd-para">{esc(p)}</p>' for p in c['back'])
         helps = f'<div class="cd-blamed"><p>What helps</p><p>{esc(c["helps"]["text"])}</p></div>' if c.get('helps') else ''
         front = (f'<div class="cd-face cd-front"><img class="cd-art" src="media/cards/{cid}.svg" alt="" loading="lazy" width="300" height="460"><div class="cd-fade"></div>'
+                 f'<span class="cd-flip" aria-hidden="true"><svg viewBox="0 0 256 256"><path d="M88 104H40V56M64.6 191.4a88 88 0 1 0 0-126.8L40 88" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
                  f'<div class="cd-pills"><span>{esc(c["type"])}</span><span class="cd-rarity">{name} <span class="cd-dots">{dots}</span></span></div>'
                  f'<div class="cd-text"><p class="cd-month">{month_label(c["months"])}</p><p class="cd-title">{esc(c["name"])}</p><dl class="cd-stats">{stats}</dl></div></div>')
         back = (f'<div class="cd-face cd-back"><div class="cd-strip"><img src="media/cards/{cid}.svg" alt="" loading="lazy"></div><div class="cd-body">'
                 f'<p class="cd-month">{month_label(c["months"])} · {esc(c["region"])}</p><p class="cd-title">{esc(c["name"])}</p>{paras}'
                 f'<div class="cd-blamed"><p>Often blamed: {esc(c["blamed"])}</p><p>{esc(c["actual"])}</p></div>{helps}'
                 f'<p class="cd-sources">{esc(" · ".join(c["sources"]))}</p><p class="cd-foot"><span>{c["number"]:02d} / {len(deck)}</span><span>Full dot at {c["scale"]} µg/m³</span></p></div></div>')
-        label = f'{c["name"]}, {c["type"].lower()}, {name.lower()}. Peak {st["peak"]["value"]:,.0f} {unit}, {st["whoX"]["value"]:.1f} times the WHO daily guideline. Press to turn it over.'
+        label = f'{c["name"]}, {c["type"].lower()}, {name.lower()}. Peak {st["peak"]["value"]:,.0f} {unit}. On average {st["whoX"]["value"]:.1f} times the WHO daily guideline. Press to turn it over.'
         out.append(f'<button type="button" class="cd" style="--rarity:{colour}" aria-label="{esc(label)}" aria-pressed="false"><span class="cd-inner"><span class="cd-turn">{front}{back}</span></span><span class="cd-ring"></span></button>')
     FIGS['cards'] = '<div class="cd-row">' + ''.join(out) + '</div>'
     counts = {}
@@ -606,7 +795,7 @@ if __name__ == '__main__':
     cvs = cv()
     agreement(); combustion()
     total, sets = sizes()
-    lattice(); radius(); offsets()
+    lattice(); radius(); offsets(); offsets_states(); mixcmp(); cotiles(); isslocator(); catch()
     nt, nf = tests()
     rows = commits()
     s, screens, acts = visitors()

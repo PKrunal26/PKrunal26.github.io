@@ -30,6 +30,48 @@
   addEventListener('scroll', () => { tocFrame ||= requestAnimationFrame(mark); }, {passive: true});
   addEventListener('load', mark); // the browser may restore the scroll position after the first pass
   mark();
+  // The site's floating toggles step aside while you scroll down, so they never sit on top of the text you're reading.
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (y < 120 || y < lastY - 4) document.body.classList.remove('ctl-off');
+    else if (y > lastY + 4) document.body.classList.add('ctl-off');
+    lastY = y;
+  }, {passive: true});
+
+  // Wide figures: on a narrow screen charts and diagrams scroll sideways, with a bar that stays visible
+  // (touch browsers hide native scrollbars). Drag the bar or tap the track to move. Same as OpenFOAM Studio.
+  function hscroll(box) {
+    const bar = document.createElement('div'), thumb = document.createElement('i');
+    bar.className = 'hs-bar'; bar.setAttribute('aria-hidden', 'true'); bar.append(thumb); box.after(bar);
+    const sync = () => {
+      const over = box.scrollWidth - box.clientWidth;
+      box.classList.toggle('wide', over > 1);
+      if (over <= 1) return;
+      const r = box.clientWidth / box.scrollWidth, p = box.scrollLeft / over;
+      thumb.style.width = `${r * 100}%`;
+      thumb.style.transform = `translateX(${(p * (1 - r) / r) * 100}%)`;
+      box.classList.toggle('at-start', p < .01);
+      box.classList.toggle('at-end', p > .99);
+    };
+    box.addEventListener('scroll', sync, {passive: true});
+    new ResizeObserver(sync).observe(box);
+    bar.addEventListener('pointerdown', e => {
+      const rect = bar.getBoundingClientRect(), over = box.scrollWidth - box.clientWidth, tw = rect.width * (box.clientWidth / box.scrollWidth);
+      let grab = e.clientX - rect.left - (box.scrollLeft / over) * (rect.width - tw);
+      if (grab < 0 || grab > tw) grab = tw / 2;
+      const move = ev => { box.scrollLeft = ((ev.clientX - rect.left - grab) / (rect.width - tw)) * over; };
+      move(e); bar.setPointerCapture(e.pointerId);
+      bar.onpointermove = move;
+      bar.onpointerup = bar.onpointercancel = () => { bar.onpointermove = null; };
+    });
+  }
+  document.querySelectorAll('.aa :is(.diagram, .chart, .cotiles) > svg').forEach(svg => {
+    const box = document.createElement('div');
+    box.className = `hs${svg.closest('.diagram') ? ' hs-d' : ''}`;
+    svg.before(box); box.append(svg); hscroll(box);
+  });
+
   io([...document.querySelectorAll('video[data-lazy]')], (v, on) => {
     if (on) { if (v.preload === 'none') v.preload = 'auto'; if (!still) v.play().catch(() => {}); }
     else v.pause();
@@ -100,7 +142,28 @@
     }, '-15% 0px');
   }
 
+  // ---------- marks shared by the map figures ----------
+  // A small ring and a name, so two panels read as the same place.
+  function pin(ctx, x, y, name, dpr) {
+    ctx.strokeStyle = '#e4ebd9e6'; ctx.lineWidth = 1.5 * dpr;
+    ctx.beginPath(); ctx.arc(x, y, 4 * dpr, 0, 7); ctx.stroke();
+    ctx.font = `500 ${11 * dpr}px -apple-system,Arial,sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = 3 * dpr; ctx.strokeStyle = '#0c100ed9'; ctx.strokeText(name, x + 9 * dpr, y);
+    ctx.fillStyle = '#e4ebd9'; ctx.fillText(name, x + 9 * dpr, y);
+  }
+  // A dashed ring around the spot a figure is about. The close-ups that go with it share the dashed edge.
+  function ring(ctx, x, y, r, dpr) {
+    ctx.setLineDash([4 * dpr, 3 * dpr]); ctx.strokeStyle = '#f2f6eae6'; ctx.lineWidth = 1.75 * dpr;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  const dotSvg = (vals, range, sp, ink) => { // a dot-size key at the figure's own scale, in CSS px
+    let x = 0; const rs = vals.map(v => FULL * Math.sqrt(v / range) * sp), h = Math.ceil(2 * Math.max(...rs)) + 2;
+    const c = rs.map(r => { x += r + 3; const s = `<circle cx="${x.toFixed(1)}" cy="${h / 2}" r="${r.toFixed(2)}" fill="${ink}"/>`; x += r + 3; return s; }).join('');
+    return `<svg width="${Math.ceil(x)}" height="${h}" aria-hidden="true">${c}</svg>`;
+  };
+
   // ---------- A screen of dots: ramp vs halftone, real PM2.5 ----------
+  const DELHI = [77.21, 28.61];
   const rampCv = document.getElementById('strip-ramp'), dotCv = document.getElementById('strip-dots');
   if (rampCv && dotCv) once(rampCv, async () => {
     const d = await (await fetch('media/fig/strip.json')).json();
@@ -111,19 +174,24 @@
       const a = Math.min(t, .7) / .7, b = Math.max(0, t - .7) / .3;
       return GROUND.map((g, i) => Math.round(g + (ink[i] - g) * a + (244 - ink[i]) * b * .7));
     };
+    const fig = document.getElementById('strip-fig');
+    const covers = fig.querySelectorAll('.cover'), rkey = fig.querySelector('.rkey'), dkey = fig.querySelector('.dkey');
+    rkey.innerHTML = `<i style="background:linear-gradient(90deg,${[0, .25, .5, .7, .85, 1].map(t => `rgb(${ramp(t)})`).join(',')})"></i>0 to ${d.range} µg/m³`;
     const draw = () => {
-      for (const [cv, mode] of [[rampCv, 'ramp'], [dotCv, 'dots']]) {
+      for (const [k, cv, mode] of [[0, rampCv, 'ramp'], [1, dotCv, 'dots']]) {
         const {ctx, w, h, dpr} = surface(cv);
         const proj = (lo, la) => [(lo - d.lon0) / (d.lon1 - d.lon0) * w, (d.lat1 - la) / (d.lat1 - d.lat0) * h];
         ctx.fillStyle = `rgb(${GROUND})`; ctx.fillRect(0, 0, w, h);
         drawLand(ctx, d.land, proj, `rgb(${LAND})`);
+        let inked = 0; // share of the panel that carries ink
         if (mode === 'ramp') {
           const img = ctx.getImageData(0, 0, w, h), px = img.data, step = Math.max(1, Math.round(dpr));
           for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
             const v = at(d.lon0 + (x + .5) / w * (d.lon1 - d.lon0), d.lat1 - (y + .5) / h * (d.lat1 - d.lat0));
             if (!(v >= 0)) continue;
             const c = ramp(Math.min(v / d.range, 1));
-            for (let j = 0; j < step && y + j < h; j++) for (let i = 0; i < step && x + i < w; i++) { const k = ((y + j) * w + x + i) * 4; px[k] = c[0]; px[k + 1] = c[1]; px[k + 2] = c[2]; }
+            inked += step * step;
+            for (let j = 0; j < step && y + j < h; j++) for (let i = 0; i < step && x + i < w; i++) { const q = ((y + j) * w + x + i) * 4; px[q] = c[0]; px[q + 1] = c[1]; px[q + 2] = c[2]; }
           }
           ctx.putImageData(img, 0, 0);
         } else {
@@ -134,10 +202,16 @@
             if (!(v > 0)) continue;
             const r = FULL * Math.sqrt(Math.min(v / d.range, 1)) * sp;
             if (r < .3) continue;
+            inked += Math.PI * r * r;
             ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
           }
+          dkey.innerHTML = `${dotSvg([10, 50, 100], d.range, sp / dpr, d.ink)}10, 50, 100 µg/m³`;
         }
-        drawLand(ctx, d.land, proj, null, '#e4ebd933', dpr);
+        drawLand(ctx, d.land, proj, null, '#e4ebd966', dpr);
+        pin(ctx, ...proj(...DELHI), 'Delhi', dpr);
+        const share = Math.min(1, inked / (w * h));
+        covers[k].style.setProperty('--p', share.toFixed(3));
+        covers[k].querySelector('b').textContent = `${Math.round(share * 100)}% inked`;
       }
     };
     draw();
@@ -146,7 +220,38 @@
     let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
   });
 
-  // ---------- Ink that mixes: three real plates, mixed in OKLab like the app ----------
+  // ---------- Fly to a city: 25 of 30 visitors said no to the location prompt ----------
+  document.querySelectorAll('.units').forEach(u => { for (let i = 0; i < 30; i++) u.append(Object.assign(document.createElement('i'), {className: i < 25 ? 'no' : ''})); });
+
+  // ---------- Checks: the same PM2.5 read with the grid one column too wide, against the app's error ----------
+  const badCv = document.getElementById('fail-bad'), okCv = document.getElementById('fail-ok');
+  if (badCv && okCv) once(badCv, async () => {
+    const d = await (await fetch('media/fig/strip.json')).json();
+    const bad = sampler(Float32Array.from(d.values, v => v == null ? NaN : v), d.w + 1, Math.floor(d.values.length / (d.w + 1)), d.lon0, d.lat0, d.step);
+    const draw = () => {
+      for (const [cv, at] of [[badCv, bad], [okCv, null]]) {
+        const {ctx, w, h, dpr} = surface(cv);
+        const proj = (lo, la) => [(lo - d.lon0) / (d.lon1 - d.lon0) * w, (d.lat1 - la) / (d.lat1 - d.lat0) * h];
+        ctx.fillStyle = `rgb(${GROUND})`; ctx.fillRect(0, 0, w, h);
+        drawLand(ctx, d.land, proj, `rgb(${LAND})`);
+        if (at) {
+          const sp = Math.max(5 * dpr, w / 64), rowH = sp * Math.sqrt(3) / 2;
+          ctx.fillStyle = d.ink;
+          for (let j = 0, y = rowH / 2; y < h + sp; j++, y += rowH) for (let x = (j % 2) * sp / 2; x < w + sp; x += sp) {
+            const v = at(d.lon0 + x / w * (d.lon1 - d.lon0), d.lat1 - y / h * (d.lat1 - d.lat0));
+            if (!(v > 0)) continue;
+            const r = FULL * Math.sqrt(Math.min(v / d.range, 1)) * sp;
+            if (r >= .3) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+          }
+        }
+        drawLand(ctx, d.land, proj, null, '#e4ebd966', dpr);
+      }
+    };
+    draw();
+    let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
+  });
+
+  // ---------- Ink plates: real fields, mixed in OKLab like the app ----------
   const toLinear = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
   const encode = c => { c = Math.min(Math.max(c, 0), 1); return c <= .0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - .055; };
   function oklab(rgb) {
@@ -159,62 +264,131 @@
     l *= l * l; m *= m * m; s *= s * s;
     return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map(c => Math.round(encode(c) * 255));
   }
-  const platesCv = document.getElementById('plates');
-  if (platesCv) once(platesCv, async () => {
-    const d = await (await fetch('media/fig/plates.json')).json();
+  let platesP = null;
+  const getPlates = () => platesP ||= fetch('media/fig/plates.json').then(r => r.json()).then(d => {
     // Each stored value is a 2 × 2 block of 0.4° cells, so block centres sit 0.2° in from the grid corner.
-    const plates = d.fields.map(f => {
+    d.plates = d.fields.map(f => {
       const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
       const lab = oklab(hex(f.ink)), C = Math.hypot(lab[1], lab[2]);
       return {...f, at: sampler(Float32Array.from(bytes, v => v / 255), f.w, f.h, d.lon0 + .2, d.lat0 + .2, d.step), a: lab[1] / C, b: lab[2] / C, C,
         ox: OFF * Math.cos(PHASE + GOLDEN * f.index), oy: OFF * Math.sin(PHASE + GOLDEN * f.index)};
     });
+    return d;
+  });
+  // Plates `order` over the window `box`, lattice spacing `sp` px. 'add' sums every disc's OKLab ink and coverage, as the
+  // app does, so draw order can't matter. 'over' paints each plate on top of the last, the usual way.
+  function inkPlates(d, order, w, h, dpr, box, sp, mode = 'add') {
+    const out = document.createElement('canvas'); out.width = w; out.height = h;
+    const o = out.getContext('2d');
+    const proj = (lo, la) => [(lo - box.lon0) / (box.lon1 - box.lon0) * w, (box.lat1 - la) / (box.lat1 - box.lat0) * h];
+    o.fillStyle = `rgb(${GROUND})`; o.fillRect(0, 0, w, h);
+    drawLand(o, d.land, proj, `rgb(${LAND})`, '#e4ebd924', dpr);
+    const rowH = sp * Math.sqrt(3) / 2;
+    const discs = (p, fn) => {
+      const dx = p.ox * sp, dy = -p.oy * sp;
+      for (let j = 0, y = rowH / 2; y < h + sp; j++, y += rowH) for (let x = (j % 2) * sp / 2; x < w + sp; x += sp) {
+        const v = p.at(box.lon0 + x / w * (box.lon1 - box.lon0), box.lat1 - y / h * (box.lat1 - box.lat0));
+        if (v > 0) fn(x + dx, y + dy, FULL * Math.sqrt(Math.min(v * p.strength, 1)) * sp);
+      }
+    };
+    const plates = order.map(id => d.plates.find(p => p.id === id));
+    if (mode === 'over') {
+      for (const p of plates) { o.fillStyle = p.ink; discs(p, (cx, cy, r) => { o.beginPath(); o.arc(cx, cy, r, 0, 7); o.fill(); }); }
+      return out;
+    }
+    const acc = new Float32Array(w * h * 4), pix = 1;
+    for (const p of plates) {
+      const ca = p.a * p.C, cb = p.b * p.C, cc = p.C;
+      discs(p, (cx, cy, r) => {
+        // Discs under half a pixel keep ink area pi*r^2 (GlobalAirLayer.js): a half-pixel disc scaled by (2r/pix)^2.
+        const re = Math.max(r, .5 * pix), k = Math.min(1, 4 * r * r / (pix * pix));
+        const x0 = Math.max(0, Math.floor(cx - re - 1)), x1 = Math.min(w - 1, Math.ceil(cx + re + 1));
+        const y0 = Math.max(0, Math.floor(cy - re - 1)), y1 = Math.min(h - 1, Math.ceil(cy + re + 1));
+        for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
+          const dd = Math.hypot(px + .5 - cx, py + .5 - cy), c = k * Math.min(1, Math.max(0, re - dd + .5));
+          if (c <= 0) continue;
+          const i = (py * w + px) * 4;
+          acc[i] += ca * c; acc[i + 1] += cb * c; acc[i + 2] += cc * c; acc[i + 3] += c; // additive: order does not matter
+        }
+      });
+    }
+    const img = o.getImageData(0, 0, w, h), px = img.data;
+    for (let i = 0; i < acc.length; i += 4) {
+      const c = acc[i + 3]; if (c < .002) continue;
+      let a = acc[i] / c, b = acc[i + 1] / c; const m = Math.hypot(a, b), chroma = acc[i + 2] / c;
+      if (m > 1e-5) { a = a / m * chroma; b = b / m * chroma; } else { a = b = 0; }
+      const rgb = fromLab(d.inkL, a, b), al = Math.min(1, c);
+      px[i] = px[i] * (1 - al) + rgb[0] * al; px[i + 1] = px[i + 1] * (1 - al) + rgb[1] * al; px[i + 2] = px[i + 2] * (1 - al) + rgb[2] * al;
+    }
+    o.putImageData(img, 0, 0);
+    return out;
+  }
+  // Where PM2.5 and dust are both strong: the spot the rings and close-ups point at.
+  function overlap(d, box) {
+    const [pa, pb] = ['pm2_5', 'dust'].map(id => d.plates.find(p => p.id === id));
+    let best = [0, 0, -1];
+    for (let lo = box.lon0 + 3; lo < box.lon1 - 3; lo += .4) for (let la = box.lat0 + 3; la < box.lat1 - 3; la += .4) {
+      const s = Math.min(pa.at(lo, la) * pa.strength, pb.at(lo, la) * pb.strength);
+      if (s > best[2]) best = [lo, la, s];
+    }
+    return best;
+  }
+
+  // ---------- Problem: two colour ramps on one map, against two halftone plates ----------
+  const rampsFig = document.getElementById('ramps-fig');
+  if (rampsFig) once(rampsFig, async () => {
+    const d = await getPlates();
+    const box = {lon0: 30, lon1: 92, lat0: 8, lat1: 40}, ids = ['pm2_5', 'dust'];
+    const spot = overlap(d, box), [cvR, cvH] = rampsFig.querySelectorAll('canvas');
+    const draw = () => {
+      for (const cv of [cvR, cvH]) {
+        const {ctx, w, h, dpr} = surface(cv);
+        const proj = (lo, la) => [(lo - box.lon0) / (box.lon1 - box.lon0) * w, (box.lat1 - la) / (box.lat1 - box.lat0) * h];
+        if (cv === cvH) ctx.drawImage(inkPlates(d, ids, w, h, dpr, box, Math.max(5 * dpr, w / 72)), 0, 0);
+        else {
+          // Each field as its own ramp from clear to full ink, dust laid over PM2.5, as two map layers would be.
+          ctx.fillStyle = `rgb(${GROUND})`; ctx.fillRect(0, 0, w, h);
+          drawLand(ctx, d.land, proj, `rgb(${LAND})`);
+          const img = ctx.getImageData(0, 0, w, h), px = img.data, step = Math.max(1, Math.round(dpr));
+          const layers = ids.map(id => d.plates.find(p => p.id === id)).map(p => [p, hex(p.ink)]);
+          for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
+            const lo = box.lon0 + (x + .5) / w * (box.lon1 - box.lon0), la = box.lat1 - (y + .5) / h * (box.lat1 - box.lat0);
+            const q0 = (y * w + x) * 4, c = [px[q0], px[q0 + 1], px[q0 + 2]];
+            for (const [k, [p, rgb]] of layers.entries()) { // full ink by 60% of the range; the top layer at 85% opacity
+              const t = Math.min(1, Math.max(0, p.at(lo, la) * p.strength) / .6) * (k ? .85 : 1);
+              for (let i = 0; i < 3; i++) c[i] += (rgb[i] - c[i]) * t;
+            }
+            for (let j = 0; j < step && y + j < h; j++) for (let i = 0; i < step && x + i < w; i++) { const q = ((y + j) * w + x + i) * 4; px[q] = c[0]; px[q + 1] = c[1]; px[q + 2] = c[2]; }
+          }
+          ctx.putImageData(img, 0, 0);
+          drawLand(ctx, d.land, proj, null, '#e4ebd933', dpr);
+        }
+        const [sx, sy] = proj(spot[0], spot[1]);
+        ring(ctx, sx, sy, 20 * dpr, dpr);
+      }
+    };
+    draw();
+    const read = (lon, lat) => {
+      const rows = ids.map(id => d.plates.find(p => p.id === id)).map(p => { const v = p.at(lon, lat); return v >= 0 ? `<span style="--c:${p.ink}">${p.label}<em>${v > .995 ? `${p.range}+` : num(v * p.range)}<small>µg/m³</small></em></span>` : ''; }).join('');
+      return rows && `<b>${where(lon, lat)}</b>${rows}`;
+    };
+    hover(cvR, box, read); hover(cvH, box, read);
+    let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
+  });
+
+  // ---------- Ink that mixes: three real plates, toggled in any order ----------
+  const platesCv = document.getElementById('plates');
+  if (platesCv) once(platesCv, async () => {
+    const d = await getPlates();
     const buttons = [...document.querySelectorAll('[data-plate]')], orderEl = document.querySelector('.plates-order');
     let order = buttons.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.plate);
-    let base = null, shown = null, anim = 0;
+    let shown = null, anim = 0;
+    const spot = overlap(d, {lon0: 30, lon1: 92, lat0: 8, lat1: 40});
 
     function render() {
       const {ctx, w, h, dpr} = surface(platesCv);
-      const proj = (lo, la) => [(lo - d.lon0) / (d.lon1 - d.lon0) * w, (d.lat1 - la) / (d.lat1 - d.lat0) * h];
-      if (!base || base.width !== w) {
-        base = document.createElement('canvas'); base.width = w; base.height = h;
-        const b = base.getContext('2d');
-        b.fillStyle = `rgb(${GROUND})`; b.fillRect(0, 0, w, h);
-        drawLand(b, d.land, proj, `rgb(${LAND})`, '#e4ebd924', dpr);
-      }
-      const acc = new Float32Array(w * h * 4);
-      const sp = Math.max(5 * dpr, w / 118), rowH = sp * Math.sqrt(3) / 2, pix = 1;
-      for (const id of order) {
-        const p = plates.find(q => q.id === id);
-        const dx = p.ox * sp, dy = -p.oy * sp, ca = p.a * p.C, cb = p.b * p.C, cc = p.C;
-        for (let j = 0, y = rowH / 2; y < h + sp; j++, y += rowH) for (let x = (j % 2) * sp / 2; x < w + sp; x += sp) {
-          const v = p.at(d.lon0 + x / w * (d.lon1 - d.lon0), d.lat1 - y / h * (d.lat1 - d.lat0));
-          if (!(v > 0)) continue;
-          const r = FULL * Math.sqrt(Math.min(v * p.strength, 1)) * sp;
-          // Discs under half a pixel keep ink area pi*r^2 (GlobalAirLayer.js): a half-pixel disc scaled by (2r/pix)^2.
-          const re = Math.max(r, .5 * pix), k = Math.min(1, 4 * r * r / (pix * pix));
-          const cx = x + dx, cy = y + dy;
-          const x0 = Math.max(0, Math.floor(cx - re - 1)), x1 = Math.min(w - 1, Math.ceil(cx + re + 1));
-          const y0 = Math.max(0, Math.floor(cy - re - 1)), y1 = Math.min(h - 1, Math.ceil(cy + re + 1));
-          for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
-            const dd = Math.hypot(px + .5 - cx, py + .5 - cy), c = k * Math.min(1, Math.max(0, re - dd + .5));
-            if (c <= 0) continue;
-            const i = (py * w + px) * 4;
-            acc[i] += ca * c; acc[i + 1] += cb * c; acc[i + 2] += cc * c; acc[i + 3] += c; // additive: order does not matter
-          }
-        }
-      }
-      const out = document.createElement('canvas'); out.width = w; out.height = h;
-      const o = out.getContext('2d'); o.drawImage(base, 0, 0);
-      const img = o.getImageData(0, 0, w, h), px = img.data;
-      for (let i = 0; i < acc.length; i += 4) {
-        const c = acc[i + 3]; if (c < .002) continue;
-        let a = acc[i] / c, b = acc[i + 1] / c; const m = Math.hypot(a, b), chroma = acc[i + 2] / c;
-        if (m > 1e-5) { a = a / m * chroma; b = b / m * chroma; } else { a = b = 0; }
-        const rgb = fromLab(d.inkL, a, b), al = Math.min(1, c);
-        px[i] = px[i] * (1 - al) + rgb[0] * al; px[i + 1] = px[i + 1] * (1 - al) + rgb[1] * al; px[i + 2] = px[i + 2] * (1 - al) + rgb[2] * al;
-      }
-      o.putImageData(img, 0, 0);
+      const out = inkPlates(d, order, w, h, dpr, d, Math.max(5 * dpr, w / 118));
+      ring(out.getContext('2d'), (spot[0] - d.lon0) / (d.lon1 - d.lon0) * w, (d.lat1 - spot[1]) / (d.lat1 - d.lat0) * h, 16 * dpr, dpr);
       // Ease from the previous picture to the new one.
       const prev = shown; shown = out;
       cancelAnimationFrame(anim);
@@ -227,8 +401,15 @@
       };
       anim = requestAnimationFrame(step);
     }
+    // Close-ups of the ringed spot. Painted on top of each other, the plates change with the order; added up, they don't.
+    const proof = [...document.querySelectorAll('#plates-fig .pp canvas')];
+    const drawProof = () => proof.forEach(cv => {
+      const {ctx, w, h, dpr} = surface(cv), half = 4.2, stepDeg = 1.25;
+      const box = {lon0: spot[0] - half, lon1: spot[0] + half, lat0: spot[1] - half, lat1: spot[1] + half};
+      ctx.drawImage(inkPlates(d, cv.dataset.order.split(','), w, h, dpr, box, stepDeg / (2 * half) * w, cv.dataset.mode), 0, 0);
+    });
     const label = () => {
-      const names = order.map(id => plates.find(p => p.id === id).label);
+      const names = order.map(id => d.plates.find(p => p.id === id).label);
       orderEl.textContent = names.length ? `Turned on: ${names.join(' → ')}` : 'No plates on';
     };
     buttons.forEach(btn => btn.addEventListener('click', () => {
@@ -237,12 +418,12 @@
       order = on ? [...order, id] : order.filter(x => x !== id);
       label(); render();
     }));
-    label(); render();
+    label(); render(); drawProof();
     hover(platesCv, d, (lon, lat) => {
-      const rows = order.map(id => plates.find(p => p.id === id)).map(p => { const v = p.at(lon, lat); return v >= 0 ? `<span style="--c:${p.ink}">${p.label}<em>${v > .995 ? `${p.range}+` : num(v * p.range)}<small>µg/m³</small></em></span>` : ''; }).join('');
+      const rows = order.map(id => d.plates.find(p => p.id === id)).map(p => { const v = p.at(lon, lat); return v >= 0 ? `<span style="--c:${p.ink}">${p.label}<em>${v > .995 ? `${p.range}+` : num(v * p.range)}<small>µg/m³</small></em></span>` : ''; }).join('');
       return rows && `<b>${where(lon, lat)}</b>${rows}`;
     });
-    let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { base = null; shown = null; render(); }, 150); });
+    let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { shown = null; render(); drawProof(); }, 150); });
   });
 
   // ---------- Cards turn over ----------

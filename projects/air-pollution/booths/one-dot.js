@@ -345,12 +345,12 @@
     const guide = active === 'lat' || active === 'lon' ? active : null;
     if (guide) drawGuide(x, W, H, guide);
     if (shown.r > .001) { x.beginPath(); ring(x, smallCircle(shown.lat, shown.lon, shown.r * SPACING)); x.closePath(); x.fillStyle = shown.ink; x.fill(); }
-    if (active === 'value') { // dashed ring = full ink for this pollutant; the dot fills it as the value nears its range
+    { // dashed ring = full ink for this pollutant; the dot fills it as the value nears its range. Always drawn, so the dot has a scale.
       const p = P(), full = FULL * Math.sqrt(p.str) * SPACING;
       x.setLineDash([3, 4]); x.beginPath(); ring(x, smallCircle(shown.lat, shown.lon, full)); x.closePath();
-      x.strokeStyle = '#e4ebd999'; x.lineWidth = 1; x.stroke(); x.setLineDash([]);
+      x.strokeStyle = active === 'value' ? '#e4ebd999' : '#e4ebd966'; x.lineWidth = 1; x.stroke(); x.setLineDash([]);
       const e = project(shown.lat, shown.lon + full / Math.cos(shown.lat * DEG));
-      if (e[2]) {
+      if (e[2] && active === 'value') {
         const text = p.muted ? `${fx(p.v)} in ${p.muted[0]}–${p.muted[1]} ${p.unit}` : `${fx(p.v)} of ${p.range} ${p.unit}`.trim();
         x.font = `${Math.max(11, Math.min(14, W / 70))}px -apple-system, BlinkMacSystemFont, sans-serif`; x.fillStyle = '#e4ebd9';
         x.fillText(text, Math.min(W - x.measureText(text).width - 8, e[0] + 8), e[1] + 4);

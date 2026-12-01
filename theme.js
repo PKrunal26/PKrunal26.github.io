@@ -22,14 +22,31 @@
     document.head.append(flood);
   }
 
+  // Site bar, top right: two links, then the particles and dark-mode switches. The theme switch sits in the corner,
+  // because the theme flood wells out of that corner.
+  const site = new URL('.', document.currentScript.src);
+  const ICON = {
+    fx: '<path d="M12 4v3M12 17v3M4 12h3M17 12h3M6.6 6.6l2 2M15.4 15.4l2 2M6.6 17.4l2-2M15.4 8.6l2-2"/>',
+    sun: '<circle cx="12" cy="12" r="3.6"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>',
+    moon: '<path d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5a7.5 7.5 0 1 0 9.7 9.7z"/>',
+  };
+  const svg = (k) => `<svg class="sw-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+  const makeSwitch = (cls, title) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sw ' + cls;
+    b.setAttribute('role', 'switch');
+    b.setAttribute('aria-label', title);
+    b.title = title;
+    return b;
+  };
+
   addEventListener('DOMContentLoaded', () => {
-    const button = document.createElement('button');
-    button.className = 'theme-toggle';
-    button.type = 'button';
+    const button = makeSwitch('theme-toggle', 'Dark mode');
     const label = () => {
-      const next = current() === 'dark' ? 'light' : 'dark';
-      button.textContent = next === 'dark' ? 'Dark' : 'Light';
-      button.setAttribute('aria-label', `Switch to ${next} mode`);
+      const dark = current() === 'dark';
+      button.innerHTML = `${svg(dark ? 'moon' : 'sun')}<span class="sw-track"><span class="sw-knob"></span></span>`;
+      button.setAttribute('aria-checked', String(dark));
     };
     const apply = () => {
       const next = current() === 'dark' ? 'light' : 'dark';
@@ -39,14 +56,9 @@
     };
 
     // Particles: off removes the cursor water and the theme flood animation.
-    const fxButton = document.createElement('button');
-    fxButton.className = 'theme-toggle fx-toggle';
-    fxButton.type = 'button';
-    const fxLabel = () => {
-      const on = root.dataset.particles !== 'off';
-      fxButton.textContent = on ? 'Particles on' : 'Particles off';
-      fxButton.setAttribute('aria-pressed', String(on));
-    };
+    const fxButton = makeSwitch('fx-toggle', 'Particles');
+    fxButton.innerHTML = `${svg('fx')}<span class="sw-track"><span class="sw-knob"></span></span>`;
+    const fxLabel = () => { fxButton.setAttribute('aria-checked', String(root.dataset.particles !== 'off')); };
     fxButton.addEventListener('click', () => {
       const off = root.dataset.particles !== 'off';
       if (off) root.dataset.particles = 'off'; else delete root.dataset.particles;
@@ -85,6 +97,19 @@
     });
     system.addEventListener('change', label);
     label();
-    document.body.append(fxButton, button);
+    const bar = document.createElement('nav');
+    bar.className = 'site-bar';
+    bar.setAttribute('aria-label', 'Site');
+    const here = location.pathname;
+    for (const [text, path] of [['Experiments', 'experiments/'], ['About me', 'cv/']]) {
+      const a = document.createElement('a');
+      a.className = 'sb-link';
+      a.href = new URL(path, site).href;
+      a.textContent = text;
+      if (here.startsWith(new URL(path, site).pathname)) a.setAttribute('aria-current', 'page');
+      bar.append(a);
+    }
+    bar.append(fxButton, button);
+    document.body.append(bar);
   });
 })();

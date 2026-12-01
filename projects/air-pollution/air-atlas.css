@@ -76,10 +76,9 @@ main.aa{--soft:#666;--muted:#707070}
 .aa .hero-live a:hover{text-decoration-color:var(--p-text)}
 
 /* Site controls float over the page; give them a ground so they never sit on top of text */
-body:has(main.aa) .theme-toggle{padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);right:16px}
-body:has(main.aa) .fx-toggle{right:calc(16px + 5.5em + 20px)}
-body:has(main.aa) .theme-toggle{transition:opacity .25s ease,transform .25s ease,background .2s}
-body.ctl-off .theme-toggle:not(:focus-visible){opacity:0;transform:translateY(-8px);pointer-events:none}
+body:has(main.aa) .site-bar{padding:3px 12px;border-radius:99px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);right:16px}
+body:has(main.aa) .site-bar{transition:opacity .25s ease,transform .25s ease,background .2s}
+body.ctl-off .site-bar:not(:focus-within){opacity:0;transform:translateY(-8px);pointer-events:none}
 
 /* Text cards */
 .aa .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;margin-top:64px}

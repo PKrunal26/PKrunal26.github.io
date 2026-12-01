@@ -58,17 +58,17 @@ footer{display:flex;justify-content:space-between;gap:20px;color:var(--muted);fo
 .sb-link{color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;text-decoration-thickness:1px;transition:color .15s,text-decoration-color .15s}
 .sb-link:hover,.sb-link[aria-current]{color:var(--strong);text-decoration-color:var(--strong)}
 .sb-link:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:1px}
-.sw{display:inline-flex;align-items:center;gap:6px;padding:4px 0;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;transition:color .15s}
+.sw{display:grid;place-items:center;width:26px;height:26px;margin:0 -5px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font:inherit;cursor:pointer;transition:color .2s ease}
 .sw:hover{color:var(--strong)}
-.sw:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:9px}
-.sw-ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sw-track{position:relative;display:block;width:26px;height:15px;border-radius:8px;background:var(--line);transition:background .25s}
-.sw-knob{position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:var(--bg);box-shadow:0 1px 2px #0003;transition:transform .25s cubic-bezier(.3,.7,.2,1)}
-.sw[aria-checked=true] .sw-track{background:var(--soft)}
-.sw[aria-checked=true] .sw-knob{transform:translateX(11px)}
-.sw:hover .sw-track{background:var(--focus)}
+.sw:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sw-ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fx-toggle .sw-ic{transition:opacity .35s ease}
+.fx-toggle[aria-checked=false] .sw-ic{opacity:.4}
+.sw-stack{display:grid}
+.sw-stack .sw-ic{grid-area:1/1;transition:opacity .4s ease,transform .4s cubic-bezier(.3,.7,.2,1)}
+.theme-toggle[aria-checked=true] .sw-sun,.theme-toggle[aria-checked=false] .sw-moon{opacity:0;transform:rotate(-30deg) scale(.7)}
 @media(max-width:600px){.site-bar{right:16px;gap:14px}}
-@media(prefers-reduced-motion:reduce){.sw-knob,.sw-track,.sb-link,.sw{transition:none}}
+@media(prefers-reduced-motion:reduce){.sw,.sw-ic,.sb-link{transition:none}}
 :root[data-particles=off] canvas.fluid{display:none}
 @media(max-width:600px){main{padding-top:72px;padding-inline:28px}.collections{grid-template-columns:1fr;gap:28px;margin-top:48px}.home .collections{gap:72px;margin-top:72px}.home :is(.about,.contact){margin-top:72px}.home :is(.collections,.about,.contact) h2{margin-bottom:16px}.collections h2{margin-bottom:16px}.collections article:last-child{margin-bottom:0}footer{margin-top:72px}.back{margin-bottom:40px}.project footer{margin-top:72px}.home footer{padding-top:72px}}
 /* Touch: a press on a thumbnail link develops its image (fluid.js), so no link callout or grey tap box over it. */

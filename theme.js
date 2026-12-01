@@ -22,8 +22,8 @@
     document.head.append(flood);
   }
 
-  // Site bar, top right: two links, then the particles and dark-mode switches. The theme switch sits in the corner,
-  // because the theme flood wells out of that corner.
+  // Site bar, top right: two links, then two icon switches, particles and dark mode. The theme switch sits in the
+  // corner, because the theme flood wells out of that corner. Its icon shows the current mode and crossfades on change.
   const site = new URL('.', document.currentScript.src);
   const ICON = {
     fx: '<path d="M12 4v3M12 17v3M4 12h3M17 12h3M6.6 6.6l2 2M15.4 15.4l2 2M6.6 17.4l2-2M15.4 8.6l2-2"/>',
@@ -45,7 +45,6 @@
     const button = makeSwitch('theme-toggle', 'Dark mode');
     const label = () => {
       const dark = current() === 'dark';
-      button.innerHTML = `${svg(dark ? 'moon' : 'sun')}<span class="sw-track"><span class="sw-knob"></span></span>`;
       button.setAttribute('aria-checked', String(dark));
     };
     const apply = () => {
@@ -56,8 +55,9 @@
     };
 
     // Particles: off removes the cursor water and the theme flood animation.
+    button.innerHTML = `<span class="sw-stack">${svg('sun').replace('sw-ic', 'sw-ic sw-sun')}${svg('moon').replace('sw-ic', 'sw-ic sw-moon')}</span>`;
     const fxButton = makeSwitch('fx-toggle', 'Particles');
-    fxButton.innerHTML = `${svg('fx')}<span class="sw-track"><span class="sw-knob"></span></span>`;
+    fxButton.innerHTML = svg('fx');
     const fxLabel = () => { fxButton.setAttribute('aria-checked', String(root.dataset.particles !== 'off')); };
     fxButton.addEventListener('click', () => {
       const off = root.dataset.particles !== 'off';

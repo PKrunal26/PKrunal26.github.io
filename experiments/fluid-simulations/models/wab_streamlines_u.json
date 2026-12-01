@@ -1,0 +1,180 @@
+{
+  "file": "wab_streamlines_u.glb",
+  "bytes": 959800,
+  "case": "OpenFOAM 13 tutorial windAroundBuildings, iteration 400",
+  "meshes": {
+    "streamlines_U": "LINES (mode 1), one segment per index pair; 32 streamlines, 16868 points",
+    "buildings": "TRIANGLES, positions only (context geometry, no scalar)"
+  },
+  "field": {
+    "name": "|U|",
+    "units": "m/s",
+    "gltf_attribute": "_SPEED",
+    "three_attribute": "_speed",
+    "location": "per point, sampled along the integrated line"
+  },
+  "extra_attributes": {
+    "_S": "arc-length fraction along each line, 0 at the seed, 1 at the end (three: _s); drives a build-on reveal"
+  },
+  "integration": "RK through a 2 m uniform resample of the cell-centred U (export_streamlines.py), seeds upstream of the blocks",
+  "range_true": {
+    "min": 0.169,
+    "max": 18.368
+  },
+  "clip": [
+    0.0,
+    18.0
+  ],
+  "clip_low_declared": false,
+  "clip_high_declared": true,
+  "length_fraction_above_clip": 0.00048,
+  "point_fraction_above_clip": 0.00047,
+  "clip_reason": "fixed 0 .. 18 m/s, the scale of the published still and loop; sequential ramp from 0 because |U| is a magnitude",
+  "ramp": {
+    "name": "viridis",
+    "diverging": false,
+    "stops": [
+      {
+        "t": 0.0,
+        "rgb_linear": [
+          0.267,
+          0.005,
+          0.329
+        ]
+      },
+      {
+        "t": 0.25,
+        "rgb_linear": [
+          0.229,
+          0.322,
+          0.545
+        ]
+      },
+      {
+        "t": 0.5,
+        "rgb_linear": [
+          0.128,
+          0.567,
+          0.551
+        ]
+      },
+      {
+        "t": 0.75,
+        "rgb_linear": [
+          0.369,
+          0.789,
+          0.383
+        ]
+      },
+      {
+        "t": 1.0,
+        "rgb_linear": [
+          0.993,
+          0.906,
+          0.144
+        ]
+      }
+    ],
+    "colour_space": "stops are scene-linear RGB; interpolate linearly between stops IN LINEAR, then sRGB-encode for display (Blender ColorRamp + 'Standard' view transform, which is how the renders were made)"
+  },
+  "up_axis": "+Y",
+  "units": "m",
+  "handedness": "right",
+  "wind_direction": "+X",
+  "transform_from_openfoam": {
+    "X": "x - ox",
+    "Y": "z",
+    "Z": "-(y - oy)",
+    "origin_openfoam_m": [
+      122.7366,
+      88.632,
+      0.0
+    ]
+  },
+  "bbox": {
+    "min": [
+      -142.7244,
+      0.0,
+      -119.4196
+    ],
+    "max": [
+      206.0076,
+      86.4349,
+      117.2132
+    ],
+    "center": [
+      31.6416,
+      43.2175,
+      -1.1032
+    ],
+    "size": [
+      348.732,
+      86.4349,
+      236.6329
+    ]
+  },
+  "bbox_buildings": {
+    "min": [
+      -114.5464,
+      0.0,
+      -70.0281
+    ],
+    "max": [
+      114.5464,
+      76.0,
+      70.0281
+    ],
+    "center": [
+      0.0,
+      38.0,
+      0.0
+    ],
+    "size": [
+      229.0928,
+      76.0,
+      140.0561
+    ]
+  },
+  "bbox_streamlines": {
+    "min": [
+      -142.7244,
+      0.0515,
+      -119.4196
+    ],
+    "max": [
+      206.0076,
+      86.4349,
+      117.2132
+    ],
+    "center": [
+      31.6416,
+      43.2432,
+      -1.1032
+    ],
+    "size": [
+      348.732,
+      86.3834,
+      236.6329
+    ]
+  },
+  "camera_hint": {
+    "position": [
+      -399.069,
+      203.405,
+      194.639
+    ],
+    "target": [
+      0.0,
+      41.79999923706055,
+      0.0
+    ],
+    "vertical_fov_deg": 23.82,
+    "note": "reproduces the published still exactly (a tight, art-directed crop; on the Cp shot it cuts the westmost block). For an orbit viewer start from a bbox fit: aim at bbox.center from 0.5*length(bbox.size)/tan(fov/2); checked in three.js r180, frames everything"
+  },
+  "mesh": {
+    "decimated": false,
+    "compression": "none",
+    "line_width": "LINES draw 1 px in WebGL; give width in a shader (e.g. three LineSegments2 / LineMaterial)",
+    "building_normals": "none (flat shading, as in the Cp file)"
+  }
+}

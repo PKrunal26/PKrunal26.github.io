@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluid simulations — Krunal Prajapati</title>
+  <meta name="description" content="Five OpenFOAM simulations. The 2D ones play in the browser from the solver's own data, with a value under every pixel; the 3D ones can be turned in the browser and were rendered in Blender.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%233a3a3a'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='22' text-anchor='middle' fill='white'%3Ek%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="../../fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="data/vortex.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="../../fonts/inter.css?v=1">
+  <link rel="stylesheet" href="../../style.css?v=34">
+  <link rel="stylesheet" href="../experiments.css?v=9">
+  <link rel="stylesheet" href="fluid.css?v=31">
+  <script src="icons.js?v=1"></script>
+  <script src="../../theme.js?v=2"></script>
+  <script src="../../count.js" async></script>
+</head>
+<body>
+<main class="xp fs">
+  <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="../../">Krunal Prajapati</a><span aria-hidden="true">/</span><a class="back" href="../">Experiments</a></nav>
+
+  <header class="fs-head">
+    <h1>Fluid simulations</h1>
+    <p class="lede">Five simulations I ran in OpenFOAM. The flat ones play here from the solver’s own data, so every pixel has a value: hover to read it. The 3D ones turn when you drag them.</p>
+  </header>
+
+  <ol class="fs-jump" aria-label="Simulations on this page">
+    <li><a href="#vortex-street"><b><i class="ic ic-cw" aria-hidden="true"></i>Vortex street</b><span>Strouhal 0.1825</span></a></li>
+    <li><a href="#kelvin-helmholtz"><b><i class="ic ic-shear" aria-hidden="true"></i>Kelvin–Helmholtz</b><span>Grows 83 per second</span></a></li>
+    <li><a href="#rayleigh-benard"><b><i class="ic ic-flame" aria-hidden="true"></i>Rayleigh–Bénard</b><span>Rolls 3 × the depth</span></a></li>
+    <li><a href="#city-block"><b><i class="ic ic-building" aria-hidden="true"></i>Wind in a city block</b><span>185,237 cells</span></a></li>
+    <li><a href="#hot-room"><b><i class="ic ic-thermo" aria-hidden="true"></i>Hot room</b><span>1 m² at 600 K</span></a></li>
+  </ol>
+
+  <!-- 01 ─────────────────────────────────────────────────────────────────────────────────────────────────────── -->
+  <section class="sim" id="vortex-street" aria-labelledby="vortex-street-h">
+    <div class="sim-top">
+      <span class="sim-n">01</span>
+      <h2 id="vortex-street-h">Vortex street</h2>
+      <p>Air flows past a cylinder 1 mm across, at Reynolds number 150. Swirls peel off one side, then the other, and drift downstream in a chain. It is why flagpoles hum and power lines sing.</p>
+    </div>
+    <figure class="fp" data-fluid-quiet data-sim="vortex">
+      <div class="fp-stage r-vortex">
+        <canvas class="fp-gl"></canvas><canvas class="fp-ov"></canvas>
+        <p class="fp-status" role="status">Loading 1.6 MB</p>
+        <p class="fp-read" hidden></p>
+      </div>
+      <div class="fp-ctl">
+        <button class="fp-play" type="button" aria-label="Play"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6L13.4 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg></button>
+        <input class="fp-scrub" type="range" min="0" value="0" aria-label="Time">
+        <span class="fp-time" aria-live="off"></span>
+      </div>
+      <div class="fp-foot">
+        <div class="fp-legend lg"></div>
+        <div class="fp-scale"><label for="vx-scale">Colour scale <output>±4,055</output> per second</label><input id="vx-scale" type="range"><button type="button">Reset</button></div>
+      </div>
+      <figcaption class="sr">Vorticity behind the cylinder, blue for one direction of spin and orange for the other, with tracer particles riding the flow. Swirls leave the top and bottom of the cylinder in turn.</figcaption>
+    </figure>
+    <div class="sim-grid">
+      <div class="sim-text">
+        <p>Each swirl that lets go gives the cylinder a small sideways push, so the lift force on it swings up and down once per pair. The rhythm is the Strouhal number. This run measures 0.1825 from that force; the published value at Re 150 is 0.183.</p>
+        <p>The colour scale stops at ±4,055 per second so the wake is readable. The thin layer on the cylinder’s surface spins up to 62,000. Drag the scale to the end and most of the wake goes dark.</p>
+        <dl class="sim-facts">
+          <div><dt><i class="ic ic-gauge" aria-hidden="true"></i>Reynolds number</dt><dd>150</dd></div>
+          <div><dt><i class="ic ic-wave" aria-hidden="true"></i>Strouhal number</dt><dd>0.1825, published 0.183</dd></div>
+          <div><dt><i class="ic ic-grid" aria-hidden="true"></i>Mesh</dt><dd>20,910 cells</dd></div>
+          <div><dt><i class="ic ic-clock" aria-hidden="true"></i>Solve</dt><dd>7.3 min</dd></div>
+        </dl>
+      </div>
+      <figure class="fp-chart chart" aria-label="Lift coefficient on the cylinder over four shedding periods, swinging between about −0.44 and +0.44. A marker follows the frame on screen."></figure>
+    </div>
+  </section>
+
+  <!-- 02 ─────────────────────────────────────────────────────────────────────────────────────────────────────── -->
+  <section class="sim" id="kelvin-helmholtz" aria-labelledby="kelvin-helmholtz-h">
+    <div class="sim-top">
+      <span class="sim-n">02</span>
+      <h2 id="kelvin-helmholtz-h">Kelvin–Helmholtz</h2>
+      <p>Two layers slide past each other at 0.5 m/s. The boundary between them waves, rolls up into four spirals, and the spirals merge in pairs. Clouds sometimes show the same shape.</p>
+    </div>
+    <figure class="fp" data-fluid-quiet data-sim="kh">
+      <div class="fp-stage r-kh">
+        <canvas class="fp-gl"></canvas><canvas class="fp-ov"></canvas>
+        <p class="fp-status" role="status">Loading 1.1 MB</p>
+        <p class="fp-read" hidden></p>
+      </div>
+      <div class="fp-ctl">
+        <button class="fp-play" type="button" aria-label="Play"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6L13.4 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg></button>
+        <input class="fp-scrub" type="range" min="0" value="0" aria-label="Time">
+        <span class="fp-time"></span>
+      </div>
+      <div class="fp-foot"><div class="fp-legend lg"></div></div>
+      <figcaption class="sr">Spin in a shear layer over 0.32 seconds: a thin bright band waves, rolls into four glowing spirals, and the spirals merge into two.</figcaption>
+    </figure>
+    <div class="sim-grid">
+      <div class="sim-text">
+        <p>While the wave is small it grows at a fixed rate, which is a straight line on the chart’s log scale. The run grows at 83 per second. Theory for a fluid with no friction says 95. Real fluid has friction, so it should come in lower.</p>
+        <dl class="sim-facts">
+          <div><dt><i class="ic ic-gauge" aria-hidden="true"></i>Reynolds number</dt><dd>400</dd></div>
+          <div><dt><i class="ic ic-trend" aria-hidden="true"></i>Growth rate</dt><dd>83 per second, theory 95</dd></div>
+          <div><dt><i class="ic ic-grid" aria-hidden="true"></i>Mesh</dt><dd>72,080 cells</dd></div>
+          <div><dt><i class="ic ic-clock" aria-hidden="true"></i>Solve</dt><dd>19.6 min</dd></div>
+        </dl>
+      </div>
+      <figure class="fp-chart chart" aria-label="Largest vertical speed in the layer on a log scale against time. It rises in a straight line from 0.006 to about 0.3 metres per second between 0.01 and 0.05 seconds, then levels off."></figure>
+    </div>
+  </section>
+
+  <!-- 03 ─────────────────────────────────────────────────────────────────────────────────────────────────────── -->
+  <section class="sim" id="rayleigh-benard" aria-labelledby="rayleigh-benard-h">
+    <div class="sim-top">
+      <span class="sim-n">03</span>
+      <h2 id="rayleigh-benard-h">Rayleigh–Bénard convection</h2>
+      <p>A shallow box, 30 cm long and 5 cm deep, with a hot floor at 305 K and a cold lid at 295 K. Warm fluid rises, cool fluid sinks, and the flow sorts itself into rolls that turn over and over. Soup in a pan does this, and so does the surface of the Sun.</p>
+    </div>
+    <figure class="sc conv" data-fluid-quiet data-scene="convection">
+      <div class="sc-stage">
+        <p class="sc-hint"><i class="ic ic-move" aria-hidden="true"></i><span class="fine">Drag to turn · ⌘ or Ctrl + scroll to zoom</span><span class="coarse">Drag sideways to turn · pinch to zoom</span></p>
+        <p class="sc-status" role="status">Loading 1.6 MB</p>
+      </div>
+      <div class="fp-guide"><div class="g-body"><span class="g-k"><i class="ic ic-up" aria-hidden="true"></i>warm plume</span><span class="g-k"><i class="ic ic-down" aria-hidden="true"></i>cool plume</span><span class="g-k"><i class="ic ic-cw" aria-hidden="true"></i>arrows: how the fluid moves</span><span class="g-t">Orange is fluid warmer than 300 K, blue cooler. The arrows are the flow on the side cut, measured by the solver: they turn over in rolls between plumes.</span></div></div>
+      <div class="fp-ctl">
+        <button class="fp-play" type="button" aria-label="Play"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6L13.4 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg></button>
+        <input class="fp-scrub" type="range" min="0" value="0" aria-label="Time">
+        <span class="fp-time"></span>
+      </div>
+      <div class="sc-ctl">
+        <div class="sc-layers" role="group" aria-label="Show">
+          <button type="button" data-layer="plumes" aria-pressed="true"><i class="ic ic-thermo" aria-hidden="true"></i>Plumes</button>
+          <button type="button" data-layer="arrows" aria-pressed="true"><i class="ic ic-cw" aria-hidden="true"></i>Flow arrows</button>
+          <button type="button" data-layer="cuts" aria-pressed="true"><i class="ic ic-cut" aria-hidden="true"></i>Cuts</button>
+        </div>
+      </div>
+      <div class="sc-foot"><div class="sc-legend lg"></div></div>
+      <figcaption class="sr">The convection box in 3D, turning on drag. Orange plumes of warm fluid rise from a glowing floor and blue sheets of cool fluid hang from the lid. White arrows on a vertical plane through the middle show the fluid turning over in rolls. Two dashed rectangles mark where the side and top cuts below are taken.</figcaption>
+    </figure>
+    <p class="sub-h"><i class="ic ic-cut" aria-hidden="true"></i>The two dashed cuts, frame by frame</p>
+    <figure class="fp" data-fluid-quiet data-sim="rb">
+      <div class="fp-stage r-rb">
+        <canvas class="fp-gl"></canvas><canvas class="fp-ov"></canvas>
+        <span class="fp-tag t1">Side view</span>
+        <span class="fp-tag t2">Top view, halfway up</span>
+        <p class="fp-status" role="status">Loading 1.2 MB</p>
+        <p class="fp-read" hidden></p>
+      </div>
+      <div class="fp-ctl">
+        <button class="fp-play" type="button" aria-label="Play"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6L13.4 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg></button>
+        <input class="fp-scrub" type="range" min="0" value="0" aria-label="Time">
+        <span class="fp-time"></span>
+      </div>
+      <div class="fp-foot"><div class="fp-legend lg"></div></div>
+      <figcaption class="sr">Temperature in two cuts through a 30 cm box over six seconds. In the side cut, orange plumes rise from the floor and blue fluid sinks from the lid. In the cut from above the same motion shows as wandering orange and blue bands.</figcaption>
+    </figure>
+    <div class="sim-grid">
+      <div class="sim-text">
+        <p>The rolls settle at one size: a pattern 15 cm long, three times the depth of the box, so two pairs of rolls fit across it. That size is the strongest in every frame of the run.</p>
+        <dl class="sim-facts">
+          <div><dt><i class="ic ic-gauge" aria-hidden="true"></i>Rayleigh number</dt><dd>2.6 × 10⁵</dd></div>
+          <div><dt><i class="ic ic-box" aria-hidden="true"></i>Box</dt><dd>30 × 10 × 5 cm</dd></div>
+          <div><dt><i class="ic ic-grid" aria-hidden="true"></i>Mesh</dt><dd>115,200 cells</dd></div>
+          <div><dt><i class="ic ic-clock" aria-hidden="true"></i>Solve</dt><dd>9 min</dd></div>
+        </dl>
+      </div>
+      <figure class="fp-chart chart" aria-label="Bar chart of pattern strength by number of waves across the box. Two waves, a 15 cm pattern, is far the tallest bar in every frame."></figure>
+    </div>
+  </section>
+
+  <!-- 04 ─────────────────────────────────────────────────────────────────────────────────────────────────────── -->
+  <section class="sim" id="city-block" aria-labelledby="city-block-h">
+    <div class="sim-top">
+      <span class="sim-n">04</span>
+      <h2 id="city-block-h">Wind in a city block</h2>
+      <p>Wind at 10 m/s through a cluster of towers. On the walls, red is where the wind pushes and blue where it pulls. The lines follow the air from upstream, through the gaps and into the slow, tangled wake.</p>
+    </div>
+    <figure class="sc" data-fluid-quiet data-scene="city">
+      <div class="sc-stage">
+        <p class="sc-hint"><i class="ic ic-move" aria-hidden="true"></i><span class="fine">Drag to turn · ⌘ or Ctrl + scroll to zoom · hover a wall</span><span class="coarse">Drag sideways to turn · pinch to zoom</span></p>
+        <p class="sc-status" role="status">Loading 1.6 MB</p>
+        <p class="sc-read" hidden></p>
+      </div>
+      <div class="sc-ctl">
+        <div class="sc-mode" role="group" aria-label="Show">
+          <button type="button" data-mode="cp" aria-pressed="false"><i class="ic ic-gauge" aria-hidden="true"></i>Wall pressure</button>
+          <button type="button" data-mode="u" aria-pressed="false"><i class="ic ic-wind" aria-hidden="true"></i>Streamlines</button>
+          <button type="button" data-mode="both" aria-pressed="true"><i class="ic ic-layers" aria-hidden="true"></i>Both</button>
+        </div>
+      </div>
+      <div class="sc-foot">
+        <div class="sc-legend lg cp"></div>
+        <div class="sc-legend lg u"></div>
+      </div>
+      <figcaption class="sr">A cluster of tower blocks you can turn. Walls facing the wind are red, side walls and roof edges blue. Coloured lines show the wind: yellow and green where it is fast over the roofs, purple where it slows behind the tallest blocks.</figcaption>
+    </figure>
+    <div class="sim-grid">
+      <div class="sim-text">
+        <p>Planners read this for wind comfort on the street, and engineers for the load on glass and cladding. The solve was stopped at 400 iterations, before it fully settled, so read it for where the loads fall rather than for exact numbers.</p>
+        <dl class="sim-facts">
+          <div><dt><i class="ic ic-layers" aria-hidden="true"></i>Model</dt><dd>Steady, k–epsilon</dd></div>
+          <div><dt><i class="ic ic-grid" aria-hidden="true"></i>Mesh</dt><dd>185,237 cells</dd></div>
+          <div><dt><i class="ic ic-clock" aria-hidden="true"></i>Solve</dt><dd>149 s, mesh 20 s</dd></div>
+          <div><dt><i class="ic ic-wind" aria-hidden="true"></i>Lines</dt><dd>32, none through a wall</dd></div>
+        </dl>
+      </div>
+      <div class="renders">
+        <p class="renders-h"><i class="ic ic-spark" aria-hidden="true"></i>Rendered in Blender</p>
+        <ul>
+          <li><a href="media/streamlines_buildings.mp4"><img src="posters/streamlines_buildings.webp" width="1920" height="1080" loading="lazy" alt="Streamlines over the towers, rendered as glowing tubes."><span>Streamlines, 3 s loop (0.3 MB)</span></a></li>
+          <li><a href="media/surface_pressure.mp4"><img src="posters/surface_pressure.webp" width="1920" height="1080" loading="lazy" alt="The towers with wall pressure painted on, red facing the wind."><span>Wall pressure, 2 s turntable (0.6 MB)</span></a></li>
+          <li><a href="media/turbulence_wake.png"><img src="posters/turbulence_wake.webp" width="1600" height="900" loading="lazy" alt="A glowing haze around the towers, brightest at their front edges, trailing downstream."><span>Turbulence, as a glowing volume. No scale: it shows where the air churns, not how much.</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 ─────────────────────────────────────────────────────────────────────────────────────────────────────── -->
+  <section class="sim" id="hot-room" aria-labelledby="hot-room-h">
+    <div class="sim-top">
+      <span class="sim-n">05</span>
+      <h2 id="hot-room-h">Hot room</h2>
+      <p>One square metre of floor at 600 K in a 10 × 5 × 10 m room, after 400 seconds. Warm air rises in a tight column, hits the ceiling and spreads out under it. Nearly all the heat ends up above head height.</p>
+    </div>
+    <figure class="sc" data-fluid-quiet data-scene="room">
+      <div class="sc-stage">
+        <p class="sc-hint"><i class="ic ic-move" aria-hidden="true"></i><span class="fine">Drag to turn · ⌘ or Ctrl + scroll to zoom</span><span class="coarse">Drag sideways to turn · pinch to zoom</span></p>
+        <p class="sc-status" role="status">Loading 0.1 MB</p>
+      </div>
+      <div class="sc-ctl">
+        <div class="sc-thr"><label for="room-thr">Hide air cooler than <output>300.08 K</output></label><input id="room-thr" type="range"></div>
+      </div>
+      <div class="sc-foot"><div class="sc-legend lg"></div></div>
+      <figcaption class="sr">A wireframe room seen from above at an angle, turning slowly. A warm column rises from an orange patch in the middle of the floor and spreads into a bright layer under the ceiling.</figcaption>
+    </figure>
+    <div class="sim-grid">
+      <div class="sim-text">
+        <p>The air in this room spans only 3.5 K, and all but the column sits within 0.3 K. The colour scale covers that 0.3 K, so the layering shows; the column is hotter than the top of the scale, which the arrowhead marks.</p>
+        <dl class="sim-facts">
+          <div><dt><i class="ic ic-grid" aria-hidden="true"></i>Mesh</dt><dd>108,000 cells</dd></div>
+          <div><dt><i class="ic ic-clock" aria-hidden="true"></i>Simulated</dt><dd>400 s</dd></div>
+          <div><dt><i class="ic ic-clock" aria-hidden="true"></i>Solve</dt><dd>352 s</dd></div>
+          <div><dt><i class="ic ic-box" aria-hidden="true"></i>Volume</dt><dd>125 × 63 × 125 samples</dd></div>
+        </dl>
+      </div>
+      <div class="renders">
+        <p class="renders-h"><i class="ic ic-spark" aria-hidden="true"></i>Rendered in Blender</p>
+        <ul class="one">
+          <li><a href="media/hot_room_plume.mp4"><img src="posters/hot_room_plume.webp" width="1920" height="1080" loading="lazy" alt="The room drawn as a glass box with a pale column of warm air rising to the ceiling."><span>Orbit, 2 s loop (0.4 MB)</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- How ───────────────────────────────────────────────────────────────────────────────────────────────────── -->
+  <section class="how" aria-labelledby="how-h">
+    <h2 id="how-h">How these were made</h2>
+    <p>Each case ran in OpenFOAM 13, in Docker on an M4 Mac. Python scripts read the fields straight from the solver’s files. From there, one path renders stills and loops in Blender; the other packs the fields into 8-bit images for this page, 5.6 MB for all five, geometry included.</p>
+    <figure class="diagram" aria-label="Pipeline: OpenFOAM solve, then a Python export, then either a Blender render or the browser.">
+      <svg viewBox="0 0 960 250" role="img">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" class="d-arrow"/></marker></defs>
+        <g class="d-box"><rect x="10" y="80" width="250" height="92" rx="8"/></g>
+        <text x="30" y="110" class="d-t">OpenFOAM 13</text>
+        <text x="30" y="132" class="d-s">Solve. 2D and 3D, 21k to 185k cells,</text>
+        <text x="30" y="150" class="d-s">2.5 to 20 minutes per case</text>
+        <path d="M260 126H296" class="d-line" marker-end="url(#ar)"/>
+        <g class="d-box"><rect x="298" y="80" width="292" height="92" rx="8"/></g>
+        <text x="318" y="110" class="d-t">Export, Python</text>
+        <text x="318" y="132" class="d-s">Fields on a grid, streamlines, volumes.</text>
+        <text x="318" y="150" class="d-s">Checks: cell order, no line through a wall</text>
+        <path d="M590 112C622 112 620 52 650 52" class="d-line" marker-end="url(#ar)"/>
+        <path d="M590 140C622 140 620 198 650 198" class="d-line" marker-end="url(#ar)"/>
+        <g class="d-box"><rect x="652" y="10" width="298" height="84" rx="8"/></g>
+        <text x="672" y="40" class="d-t">Blender, Eevee</text>
+        <text x="672" y="62" class="d-s">Stills and loops, 0.4 to 1 s a frame.</text>
+        <text x="672" y="80" class="d-s">For reports and video</text>
+        <g class="d-box on"><rect x="652" y="156" width="298" height="84" rx="8"/></g>
+        <text x="672" y="186" class="d-t">This page, WebGL</text>
+        <text x="672" y="208" class="d-s">8-bit field images plus a rule to decode</text>
+        <text x="672" y="226" class="d-s">them, so every pixel reads back a value</text>
+      </svg>
+    </figure>
+    <div class="renders wide">
+      <p class="renders-h">The same 2D runs, rendered in Blender</p>
+      <ul>
+        <li><a href="media/vortex_street.mp4"><img src="posters/vortex_street.webp" width="1600" height="1000" loading="lazy" alt="Blender render of the vortex street."><span>Vortex street, 6 s loop (2.9 MB)</span></a></li>
+        <li><a href="media/kelvin_helmholtz.mp4"><img src="posters/kelvin_helmholtz.webp" width="1600" height="1000" loading="lazy" alt="Blender render of the Kelvin–Helmholtz spirals."><span>Kelvin–Helmholtz, 6.7 s (1.3 MB)</span></a></li>
+        <li><a href="media/rayleigh_benard.mp4"><img src="posters/rayleigh_benard.webp" width="1600" height="1104" loading="lazy" alt="Blender render of the convection cells in two cuts."><span>Rayleigh–Bénard, 5 s (1.3 MB)</span></a></li>
+      </ul>
+    </div>
+    <p>On every colour bar, a clipped end gets an arrowhead and the field’s real range is printed underneath. Values you hover are read from the 8-bit images, so they are rounded.</p>
+  </section>
+
+  <footer><a href="../">All experiments</a><a href="../../">All projects</a></footer>
+</main>
+<script src="field.js?v=30" defer></script>
+<script type="module" src="page.js?v=35"></script>
+<script src="../../fluid.js?v=3" defer></script>
+</body>
+</html>

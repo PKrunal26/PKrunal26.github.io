@@ -1,0 +1,140 @@
+{
+  "file": "wab_surface_cp.glb",
+  "bytes": 647788,
+  "case": "OpenFOAM 13 tutorial windAroundBuildings (incompressibleFluid, k-epsilon), steady SIMPLE, written at iteration 400, 185k-cell snappyHexMesh",
+  "patch": "buildings",
+  "field": {
+    "name": "Cp",
+    "units": "-",
+    "gltf_attribute": "_CP",
+    "three_attribute": "_cp  (GLTFLoader lower-cases custom attribute names)",
+    "definition": "Cp = p / (0.5 * U_inf^2), p kinematic (m^2/s^2), U_inf = 10.0 m/s (uniform inlet), p = 0 at outlet",
+    "location": "per vertex: foamToVTK point interpolation of the boundary-face values (the same field the stills and the turntable render)"
+  },
+  "range_true": {
+    "min": -2.2235,
+    "max": 4.1386
+  },
+  "range_true_face_values": {
+    "min": -2.9074,
+    "max": 4.1438
+  },
+  "clip": [
+    -1.0,
+    1.0
+  ],
+  "clip_low_declared": true,
+  "clip_high_declared": true,
+  "clip_reason": "physical fixed range: Cp <= 1 for incompressible flow, so values past +1 are under-convergence (400 iterations), not physics; symmetric because the ramp is diverging (white = Cp 0)",
+  "area_fraction_above_clip": 0.1244,
+  "area_fraction_below_clip": 0.0291,
+  "area_fraction_above_clip_vertex_field": 0.1173,
+  "area_fraction_below_clip_vertex_field": 0.0218,
+  "area_fraction_note": "primary numbers use the solver's face values weighted by face area; *_vertex_field is the shipped (interpolated) attribute integrated over the triangles",
+  "ramp": {
+    "name": "coolwarm",
+    "diverging": true,
+    "stops": [
+      {
+        "t": 0.0,
+        "rgb_linear": [
+          0.19,
+          0.27,
+          0.7
+        ]
+      },
+      {
+        "t": 0.25,
+        "rgb_linear": [
+          0.5,
+          0.66,
+          0.98
+        ]
+      },
+      {
+        "t": 0.5,
+        "rgb_linear": [
+          0.88,
+          0.88,
+          0.88
+        ]
+      },
+      {
+        "t": 0.75,
+        "rgb_linear": [
+          0.96,
+          0.58,
+          0.45
+        ]
+      },
+      {
+        "t": 1.0,
+        "rgb_linear": [
+          0.66,
+          0.02,
+          0.13
+        ]
+      }
+    ],
+    "colour_space": "stops are scene-linear RGB; interpolate linearly between stops IN LINEAR, then sRGB-encode for display (Blender ColorRamp + 'Standard' view transform, which is how the renders were made)"
+  },
+  "up_axis": "+Y",
+  "units": "m",
+  "handedness": "right",
+  "wind_direction": "+X",
+  "transform_from_openfoam": {
+    "X": "x - ox",
+    "Y": "z",
+    "Z": "-(y - oy)",
+    "origin_openfoam_m": [
+      122.7366,
+      88.632,
+      0.0
+    ]
+  },
+  "bbox": {
+    "min": [
+      -114.5464,
+      0.0,
+      -70.0281
+    ],
+    "max": [
+      114.5464,
+      76.0,
+      70.0281
+    ],
+    "center": [
+      0.0,
+      38.0,
+      0.0
+    ],
+    "size": [
+      229.0928,
+      76.0,
+      140.0561
+    ]
+  },
+  "camera_hint": {
+    "position": [
+      -159.624,
+      190.743,
+      313.279
+    ],
+    "target": [
+      0.0,
+      34.20000076293945,
+      0.0
+    ],
+    "vertical_fov_deg": 20.86,
+    "note": "reproduces the published still exactly (a tight, art-directed crop; on the Cp shot it cuts the westmost block). For an orbit viewer start from a bbox fit: aim at bbox.center from 0.5*length(bbox.size)/tan(fov/2); checked in three.js r180, frames everything"
+  },
+  "mesh": {
+    "vertices": 23346,
+    "triangles": 45554,
+    "source_faces": 22723,
+    "decimated": false,
+    "compression": "none",
+    "normals": "none shipped: shared vertices at sharp building edges would smear smooth normals across corners. glTF requires flat normals when NORMAL is absent; three.js sets material.flatShading = true. In a custom ShaderMaterial use normalize(cross(dFdx(p), dFdy(p))).",
+    "winding": "CCW = outward (OpenFOAM's into-the-building face order was reversed)"
+  }
+}

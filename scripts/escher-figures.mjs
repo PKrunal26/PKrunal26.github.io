@@ -440,7 +440,7 @@ function problemFigure() {
       { mark: "raised", label: "Security, terminal, runbooks, the on-call phone, alerts, cost and latency" },
       { mark: "edge", label: "Cables with nothing to plug into" },
     ],
-    caption: "Each tool holds part of the answer, and none of them talks to the others. During an incident, a person carries the context from one to the next.",
+    caption: "Each tool holds part of the answer, and none talks to the others. In an incident, a person carries the context between them.",
     body: `<div class="iso-stage">${svg}</div>`,
   })}</div><!--/ill:problem-->`;
   return { markup, items: B.R.items.length };
@@ -632,7 +632,7 @@ function outcomeFigure() {
       { mark: "raised", label: "Demo screen, for customers and investors" },
       { mark: "raised", label: "Laptop, running the Tauri app" },
     ],
-    caption: "The prototype and the Tauri app load the same frontend, so a change made for a demo is already in the product. Both screens update together.",
+    caption: "A change made for a demo is already in the product.",
     body: `<div class="iso-stage">${svg}</div>`,
   })}</div><!--/ill:outcome-->`;
   return { markup, items: B.R.items.length };
@@ -746,7 +746,7 @@ const pagePath = join(OUT, "index.html");
 let page = readFileSync(pagePath, "utf8");
 for (const [name, markup] of [["problem", problem.markup], ["outcome", outcome.markup]]) {
   const marked = new RegExp(`<!--ill:${name}-->[\\s\\S]*?<!--\\/ill:${name}-->`);
-  if (!marked.test(page)) throw new Error(`index.html has no <!--ill:${name}--> markers`);
+  if (!marked.test(page)) { console.log(`skip ${name}: not on the page`); continue; }
   page = page.replace(marked, () => markup);
 }
 if (!process.argv.includes("--dry")) writeFileSync(pagePath, page);

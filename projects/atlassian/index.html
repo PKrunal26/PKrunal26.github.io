@@ -27,7 +27,7 @@
     <div class="win" aria-hidden="true"><i></i><i></i><i></i><span class="url">jira.acme.com</span></div>
     <div class="app" data-app="new" aria-label="The redesigned Choose step of the Cloud Migration Assistant"></div>
   </div>
-  <figcaption>The redesigned Choose step. Pick a section on the left and tick what to move; the summary on the right adds up size and time. Screens on this page are redrawn with made-up data.</figcaption>
+  <figcaption>The redesigned Choose step. Pick a section, tick what to move, and the summary adds up size and time. Screens on this page are redrawn with made-up data.</figcaption>
 </figure>
 
 <nav class="toc" aria-label="Contents">
@@ -59,7 +59,7 @@
 <section id="context">
   <div class="prose">
     <h2>Context</h2>
-    <p>In October 2020, Atlassian announced the end of support for its Server products and began moving customers to Cloud. A migration takes months.</p>
+    <p>In October 2020, Atlassian announced the end of Server support and began moving customers to Cloud. A migration takes months.</p>
     <p>The Cloud Migration Assistant is the tool admins use to plan, test and run it. I worked on its flows.</p>
   </div>
   <figure class="ctx">
@@ -81,7 +81,7 @@
 <section id="problem">
   <div class="prose">
     <h2>Problem</h2>
-    <p>The brief was to build trust in the migration process. I broke it into questions, answered each one, and wrote the problem out again.</p>
+    <p>The brief: build trust in the migration process. I broke it into questions, answered each, and rewrote the problem.</p>
   </div>
   <figure class="ps">
     <p class="ps-text"><mark data-q="trust">Build trust</mark> in the <mark data-q="journey">migration process</mark> with predictable, reliable and transparent flows that help <mark data-q="users">admins</mark> make decisions with <mark data-q="pain">confidence</mark>.</p>
@@ -92,7 +92,7 @@
       <li><a href="#users" data-q="users"><span>Who are we solving for?</span><small>Users</small></a></li>
       <li><a href="#pain" data-q="pain"><span>Why does the problem exist?</span><small>Pain points</small></a></li>
     </ol>
-    <figcaption>The problem statement, rewritten after research. Each question links to the section that answers it.</figcaption>
+    <figcaption>The problem statement, rewritten after research. Each question links to its answer.</figcaption>
   </figure>
 </section>
 
@@ -112,8 +112,8 @@
 <section id="trust">
   <div class="prose">
     <h2>Trust</h2>
-    <p>I read articles from NN Group and IxDF, research such as HBR’s The Neuroscience of Trust, talks by Simon Sinek and James Davis, and Atlassian’s own research and design docs. Three qualities kept coming up.</p>
-    <p>To explain them to the team, I used a story about learning to drive. Imagine a car with no indicators, steering that turns left when you turn right, and blacked-out windows. Would you feel confident driving it?</p>
+    <p>I read NN Group and IxDF articles, HBR’s The Neuroscience of Trust, talks by Simon Sinek and James Davis, and Atlassian’s research and design docs. Three qualities kept coming up.</p>
+    <p>To explain them to the team, I used a story about learning to drive: a car with no indicators, steering that turns the wrong way, and blacked-out windows.</p>
   </div>
   <figure class="diagram">
     <svg viewBox="0 0 880 330" role="img" aria-label="The car has no indicators, which breaks predictability; steering that turns the wrong way, which breaks reliability; and blacked-out windows, which break transparency. Predictable, reliable and transparent experiences give admins confidence, and confidence builds trust.">
@@ -130,14 +130,14 @@
       <path class="la" d="M757 178H778" marker-end="url(#aa)"/>
       <rect class="n-a" x="784" y="142" width="96" height="73" rx="12"/><text class="tk" x="832" y="183" text-anchor="middle">Trust</text>
     </svg>
-    <figcaption>The trust framework. Predictable, reliable and transparent experiences give admins confidence in the process, and that builds trust. The car breaks all three.</figcaption>
+    <figcaption>The trust framework: three qualities give admins confidence, and confidence builds trust. The car breaks all three.</figcaption>
   </figure>
 </section>
 
 <section id="users">
   <div class="prose">
     <h2>Users</h2>
-    <p>Migrations are grouped by the customer’s size and how complex their setup is. I focused on complex enterprise customers.</p>
+    <p>Customers are grouped by size and setup complexity. I focused on complex enterprise.</p>
   </div>
   <figure class="seg">
     <div class="seg-grid">
@@ -148,20 +148,20 @@
       <div class="seg-cell"><i style="--s:.7"></i><b>Standard enterprise</b><small>Large, simpler setup</small></div>
       <span class="seg-x" aria-hidden="true">Size</span>
     </div>
-    <figcaption>Customer groups by size and by how complex their setup is.</figcaption>
+    <figcaption>Customer groups by size and complexity.</figcaption>
   </figure>
   <div class="prose after"><p>Inside each customer, three kinds of admin take part.</p></div>
   <div class="cols">
-    <div><span class="spot" data-ic="user-gear"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M168,100a60,60,0,1,1-60-60A60,60,0,0,1,168,100Z" opacity="0.2"/><path d="M144,157.68a68,68,0,1,0-71.9,0c-20.65,6.76-39.23,19.39-54.17,37.17a8,8,0,1,0,12.24,10.3C50.25,181.19,77.91,168,108,168s57.75,13.19,77.87,37.15a8,8,0,0,0,12.26-10.3C183.18,177.07,164.6,164.44,144,157.68ZM56,100a52,52,0,1,1,52,52A52.06,52.06,0,0,1,56,100Zm196.25,43.07-4.66-2.69a23.6,23.6,0,0,0,0-8.76l4.66-2.69a8,8,0,1,0-8-13.86l-4.67,2.7a23.92,23.92,0,0,0-7.58-4.39V108a8,8,0,0,0-16,0v5.38a23.92,23.92,0,0,0-7.58,4.39l-4.67-2.7a8,8,0,1,0-8,13.86l4.66,2.69a23.6,23.6,0,0,0,0,8.76l-4.66,2.69a8,8,0,0,0,8,13.86l4.67-2.7a23.92,23.92,0,0,0,7.58,4.39V164a8,8,0,0,0,16,0v-5.38a23.92,23.92,0,0,0,7.58-4.39l4.67,2.7a7.92,7.92,0,0,0,4,1.07,8,8,0,0,0,4-14.93ZM224,144a8,8,0,1,1,8-8A8,8,0,0,1,224,144Z"/></svg></span><h3>Primary admin</h3><p>Runs the software, and owns the tools used across the company.</p></div>
+    <div><span class="spot" data-ic="user-gear"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M168,100a60,60,0,1,1-60-60A60,60,0,0,1,168,100Z" opacity="0.2"/><path d="M144,157.68a68,68,0,1,0-71.9,0c-20.65,6.76-39.23,19.39-54.17,37.17a8,8,0,1,0,12.24,10.3C50.25,181.19,77.91,168,108,168s57.75,13.19,77.87,37.15a8,8,0,0,0,12.26-10.3C183.18,177.07,164.6,164.44,144,157.68ZM56,100a52,52,0,1,1,52,52A52.06,52.06,0,0,1,56,100Zm196.25,43.07-4.66-2.69a23.6,23.6,0,0,0,0-8.76l4.66-2.69a8,8,0,1,0-8-13.86l-4.67,2.7a23.92,23.92,0,0,0-7.58-4.39V108a8,8,0,0,0-16,0v5.38a23.92,23.92,0,0,0-7.58,4.39l-4.67-2.7a8,8,0,1,0-8,13.86l4.66,2.69a23.6,23.6,0,0,0,0,8.76l-4.66,2.69a8,8,0,0,0,8,13.86l4.67-2.7a23.92,23.92,0,0,0,7.58,4.39V164a8,8,0,0,0,16,0v-5.38a23.92,23.92,0,0,0,7.58-4.39l4.67,2.7a7.92,7.92,0,0,0,4,1.07,8,8,0,0,0,4-14.93ZM224,144a8,8,0,1,1,8-8A8,8,0,0,1,224,144Z"/></svg></span><h3>Primary admin</h3><p>Runs the software and owns company-wide tools.</p></div>
     <div><span class="spot" data-ic="wrench"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,96a64,64,0,0,1-94.94,56L73,217A24,24,0,0,1,39,183L104,126.94a64,64,0,0,1,80-90.29L144,80l5.66,26.34L176,112l43.35-40A63.8,63.8,0,0,1,224,96Z" opacity="0.2"/><path d="M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96,72.34,72.34,0,0,0,94,124.94L33.79,177c-.15.12-.29.26-.43.39a32,32,0,0,0,45.26,45.26c.13-.13.27-.28.39-.42L131.06,162A72,72,0,0,0,232,96,71.56,71.56,0,0,0,226.76,69ZM160,152a56.14,56.14,0,0,1-27.07-7,8,8,0,0,0-9.92,1.77L67.11,211.51a16,16,0,0,1-22.62-22.62L109.18,133a8,8,0,0,0,1.77-9.93,56,56,0,0,1,58.36-82.31l-31.2,33.81a8,8,0,0,0-1.94,7.1L141.83,108a8,8,0,0,0,6.14,6.14l26.35,5.66a8,8,0,0,0,7.1-1.94l33.81-31.2A56.06,56.06,0,0,1,160,152Z"/></svg></span><h3>Secondary admin</h3><p>A technical expert who helps solve complex, specialised problems.</p></div>
-    <div><span class="spot" data-ic="share-network"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,200a32,32,0,1,1-32-32A32,32,0,0,1,208,200ZM176,88a32,32,0,1,0-32-32A32,32,0,0,0,176,88Z" opacity="0.2"/><path d="M176,160a39.89,39.89,0,0,0-28.62,12.09l-46.1-29.63a39.8,39.8,0,0,0,0-28.92l46.1-29.63a40,40,0,1,0-8.66-13.45l-46.1,29.63a40,40,0,1,0,0,55.82l46.1,29.63A40,40,0,1,0,176,160Zm0-128a24,24,0,1,1-24,24A24,24,0,0,1,176,32ZM64,152a24,24,0,1,1,24-24A24,24,0,0,1,64,152Zm112,72a24,24,0,1,1,24-24A24,24,0,0,1,176,224Z"/></svg></span><h3>Satellite admin</h3><p>Outside the IT team. Runs a separate instance that Atlassian has approved.</p></div>
+    <div><span class="spot" data-ic="share-network"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,200a32,32,0,1,1-32-32A32,32,0,0,1,208,200ZM176,88a32,32,0,1,0-32-32A32,32,0,0,0,176,88Z" opacity="0.2"/><path d="M176,160a39.89,39.89,0,0,0-28.62,12.09l-46.1-29.63a39.8,39.8,0,0,0,0-28.92l46.1-29.63a40,40,0,1,0-8.66-13.45l-46.1,29.63a40,40,0,1,0,0,55.82l46.1,29.63A40,40,0,1,0,176,160Zm0-128a24,24,0,1,1-24,24A24,24,0,0,1,176,32ZM64,152a24,24,0,1,1,24-24A24,24,0,0,1,64,152Zm112,72a24,24,0,1,1,24-24A24,24,0,0,1,176,224Z"/></svg></span><h3>Satellite admin</h3><p>Outside IT. Runs a separate, Atlassian-approved instance.</p></div>
   </div>
 </section>
 
 <section id="pain">
   <div class="prose">
     <h2>Pain points</h2>
-    <p>I read reports and documents to find out why trust was low. Seven pain points came out of them. The most pressing, for the customers I focused on, was low confidence in the tooling.</p>
+    <p>Reports and documents gave seven reasons trust was low. For the customers I focused on, the most pressing was low confidence in the tooling.</p>
   </div>
   <figure class="diagram">
     <svg viewBox="0 0 880 340" role="img" aria-label="Five sources: learnings from SMB migrations, top frustrations and tasks, last quarter's analysis, team goals and strategy, and customer feedback, lead to seven pain points: lack of control over the migration, lack of security information, lack of transparency, low admin confidence in tooling, unpredictability, confusing and inefficient flows, and data and privacy concerns. Low admin confidence in tooling is the most pressing.">
@@ -179,15 +179,15 @@
       <rect class="n" x="380.5" y="245.5" width="499" height="38" rx="9"/><text class="t2" x="400" y="269">Confusing and inefficient flows</text>
       <rect class="n" x="380.5" y="293.5" width="499" height="38" rx="9"/><text class="t2" x="400" y="317">Data and privacy concerns</text>
     </svg>
-    <figcaption>Where the pain points came from. Low confidence in the tooling was the most pressing, based on existing reports and the customers we were designing for.</figcaption>
+    <figcaption>Five sources, seven pain points.</figcaption>
   </figure>
 </section>
 
 <section id="journey">
   <div class="prose">
     <h2>Migration journey</h2>
-    <p>A migration has six stages, spread over weeks or months. Admins use the assistant in four of them. The rest happens in Atlassian’s admin console, in meetings and in documents.</p>
-    <p>My three journeys sit where admins first open the assistant, and where they create, run and fix migration plans.</p>
+    <p>A migration has six stages over weeks or months. Admins use the assistant in four; the rest happens in Atlassian’s admin console, meetings and documents.</p>
+    
   </div>
   <figure class="mj">
     <div class="mj-grid wide-me">
@@ -220,7 +220,7 @@
       <div class="mj-j" data-c="5"><a href="#j1"><b>1</b>Creating a plan</a><a href="#j3"><b>3</b>Changing a plan</a></div>
       <div class="mj-j" data-c="6"></div>
     </div>
-    <figcaption>The six stages of a migration: what happens in each, the work involved, and where the assistant and my three journeys come in.</figcaption>
+    <figcaption>Six stages, the work in each, and where the assistant and my journeys come in.</figcaption>
   </figure>
 </section>
 
@@ -250,7 +250,7 @@
       <path class="la" d="M818 121V196H326V126" marker-end="url(#aa)"/>
       <rect class="lbl" x="500" y="185" width="170" height="22"/><text class="ta" x="585" y="200" text-anchor="middle">Edit a saved plan</text>
     </svg>
-    <figcaption>Where each journey sits in the assistant. App migration is a topic of its own, since other companies make the apps, so I left it out.</figcaption>
+    <figcaption>Where each journey sits in the assistant. I left out app migration: other companies make the apps.</figcaption>
   </figure>
   <div class="jcards">
     <a href="#j1"><span class="jn">1</span><h3>Creating a migration plan</h3><p>“As an admin, I want to create a migration plan after preparing my instance, by choosing the data to move and the cloud site to move it to.”</p></a>
@@ -267,8 +267,8 @@
 <section id="current">
   <div class="prose">
     <h2>Current flow</h2>
-    <p>Admins create a plan from the assistant’s home: Migrate your data, then Create a migration. Five steps follow, from picking the cloud site to running the migration.</p>
-    <p>I went through each step as an admin and noted what got in the way of trust. Here is each step as it was.</p>
+    <p>Admins start from the assistant’s home: Migrate your data, then Create a migration. Five steps follow, from cloud site to run.</p>
+    <p>I went through each step as an admin and noted what got in the way of trust.</p>
   </div>
   <figure class="flow" data-flow>
     <div class="flow-tabs" role="tablist" aria-label="Steps of the flow before the redesign"></div>
@@ -280,7 +280,7 @@
       <div><h3 class="flow-t"></h3><p class="flow-d"></p></div>
       <div><p class="flow-ph"><span>Pain points</span><span class="legend"><span class="lp"><i></i>Predictable</span><span class="lr"><i></i>Reliable</span><span class="lt"><i></i>Transparent</span></span></p><ol class="flow-pains"></ol></div>
     </div>
-    <figcaption>The flow before my redesign, redrawn. Pick a step, then hover a pain point to find it on the screen. Each colour is the part of trust that point breaks, my reading.</figcaption>
+    <figcaption>The flow before my redesign, redrawn. Pick a step, then hover a pain point to find it on the screen. Colours show which part of trust it breaks, in my reading.</figcaption>
   </figure>
 </section>
 
@@ -344,14 +344,14 @@
       </g>
       <text class="tz a" x="680" y="288" text-anchor="middle">After: one page, five tabs</text>
     </svg>
-    <figcaption>Choose before and after. The six pages became one, with every section a tab away.</figcaption>
+    <figcaption>Choose before and after.</figcaption>
   </figure>
 </section>
 
 <section id="feedback">
   <div class="prose">
     <h2>Feedback</h2>
-    <p>I took the audit to engineering, product management and data science. Each saw a different side of the problem.</p>
+    <p>I took the audit to engineering, product management and data science.</p>
   </div>
   <div class="cols">
     <div><span class="spot" data-ic="code"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M240,128l-48,40H64L16,128,64,88H192Z" opacity="0.2"/><path d="M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z"/></svg></span><h3>Engineering</h3><p>Some errors have to block a migration, or it fails later. A recommended plan was already being built.</p></div>
@@ -363,7 +363,7 @@
 <section id="ideation">
   <div class="prose">
     <h2>Ideation</h2>
-    <p>From there I scoped down to the Choose screen, and ran an ideation workshop with other designers. It showed where my flow depended on theirs.</p>
+    <p>I ran an ideation workshop with other designers. It showed that some of my ideas, such as uploading a file to select projects, were already being built.</p>
   </div>
   <figure class="diagram">
     <svg viewBox="0 0 880 150" role="img" aria-label="Secret shopper, feedback from dev, PM and data science, PURE analysis, scoping down to the Choose screen, an ideation workshop, design critiques, and iteration.">
@@ -394,8 +394,8 @@
     <p>Two hypotheses shaped the final screen. The customer story behind both: as an admin, I want more context about each choice and its consequences while I pick what to migrate, so I can decide deliberately.</p>
   </div>
   <div class="hyps">
-    <div class="hyp"><h3>Condense the flow</h3><p>A shorter, consistent flow means less friction, so trust grows.</p><dl><dt>Vertical tabs</dt><dd>Six pages become one. The tabs show the way through every section, and progress reads the same everywhere.</dd></dl></div>
-    <div class="hyp"><h3>Add context</h3><p>When admins see what each choice costs, they decide deliberately, fewer outcomes surprise them, and trust grows.</p><dl><dt>Selection summary</dt><dd>A collapsed summary for each section, the size and time of each, and the total time to migrate.</dd></dl></div>
+    <div class="hyp"><h3>Condense the flow</h3><p>A shorter, consistent flow means less friction, so trust grows.</p><dl><dt>Vertical tabs</dt><dd>Six pages become one. Tabs show every section and its progress the same way.</dd></dl></div>
+    <div class="hyp"><h3>Add context</h3><p>When admins see what each choice costs, fewer outcomes surprise them, and trust grows.</p><dl><dt>Selection summary</dt><dd>Size and time for each section, collapsed, and the total time to migrate.</dd></dl></div>
   </div>
   <figure class="annot-fig">
     <div class="annot-wrap">
@@ -414,7 +414,6 @@
     </div>
     <figcaption>The final Choose screen. Hover a detail to find it on the screen.</figcaption>
   </figure>
-  <p class="note"><span class="ic" data-ic="info"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg></span><span>Some of my ideas, such as uploading a file to select projects, were already being built by other designers. The workshop caught that early.</span></p>
 </section>
 
 <section class="part" id="j2">
@@ -492,7 +491,7 @@
       <li data-k="2">“Assess users” sat under Prepare.</li>
       <li data-k="3">Nothing on data access, security or privacy.</li>
     </ol>
-    <figcaption>The home before and after. Switch between them above.</figcaption>
+    <figcaption>The home before and after.</figcaption>
   </figure>
   <div class="hyps">
     <div class="hyp"><h3>Show the data</h3><p>If admins can see their instance, the system feels intuitive and transparent, and their confidence grows.</p><dl><dt>Map of the instance</dt><dd>Each part sized by its data. Hover for its size; click to open it.</dd></dl></div>
@@ -502,34 +501,34 @@
 
 <section class="part" id="j3">
   <h2><span class="jn" aria-hidden="true">3</span>Changing a saved plan</h2>
-  <p>Every migration starts as a plan: the cloud site, the data and the options. Plans are saved on the migrations dashboard. Admins come back to one when a run fails and they want to move what’s left, or when their strategy changes.</p>
+  <p>Every migration starts as a plan: the cloud site, the data and the options. Plans are saved on the migrations dashboard. Admins reopen one to move what’s left after a failed run, or when their strategy changes.</p>
 </section>
 
 <section id="saved">
   <div class="prose">
     <h2>Saved plans</h2>
-    <p>An example. The Q3 move had seven projects. Five migrated and two failed. The admin wants to retry the two, and add two projects that haven’t moved yet.</p>
+    <p>Example: the Q3 move had seven projects. Five migrated, two failed. The admin wants to retry the two and add two that haven’t moved.</p>
   </div>
   <figure class="hero-fig sub">
     <div class="shot wide-me">
       <div class="win" aria-hidden="true"><i></i><i></i><i></i><span class="url">jira.acme.com</span></div>
       <div class="app" data-app="dash" aria-label="The migrations dashboard. The Q3 move is incomplete: five projects migrated, two failed."></div>
     </div>
-    <figcaption>The migrations dashboard before the redesign. View details was the way back into a saved plan.</figcaption>
+    <figcaption>The migrations dashboard before the redesign. View details reopened a saved plan.</figcaption>
   </figure>
 </section>
 
 <section id="edit-problem">
   <div class="prose">
     <h2>Problem</h2>
-    <p>View details opened the plan at Review, near the end of the flow. To change it, the admin walked the flow backwards, then forwards again.</p>
+    <p>View details opened the plan at Review, near the end of the flow.</p>
   </div>
   <figure class="diagram">
     <svg viewBox="0 0 880 150" role="img" aria-label="Before: view details opened the plan at Review. The admin went back through Check to Choose, which listed all nine projects, then through Check and Review again to Migrate: six steps, two of them backwards and two repeated."><rect class="n" x="0.5" y="30.5" width="100" height="52" rx="10"/><text class="t" x="50" y="61" text-anchor="middle">View details</text><rect class="n-r" x="130.5" y="30.5" width="100" height="52" rx="10"/><text class="t" x="180" y="61" text-anchor="middle">Review</text><rect class="n-r" x="260.5" y="30.5" width="100" height="52" rx="10"/><text class="t" x="310" y="61" text-anchor="middle">Check</text><rect class="n-r" x="390.5" y="30.5" width="100" height="52" rx="10"/><text class="t" x="440" y="53" text-anchor="middle">Choose</text><text class="ts" x="440" y="71" text-anchor="middle">All 9 projects</text><rect class="n-r" x="520.5" y="30.5" width="100" height="52" rx="10"/><text class="t" x="570" y="61" text-anchor="middle">Check</text><rect class="n-r" x="650.5" y="30.5" width="100" height="52" rx="10"/><text class="t" x="700" y="61" text-anchor="middle">Review</text><rect class="n" x="780.5" y="30.5" width="99" height="52" rx="10"/><text class="t" x="830" y="61" text-anchor="middle">Migrate</text><path class="l" d="M101 56H126" marker-end="url(#ah)"/><path class="l" d="M231 56H256" marker-end="url(#ah)"/><path class="l" d="M361 56H386" marker-end="url(#ah)"/><path class="l" d="M491 56H516" marker-end="url(#ah)"/><path class="l" d="M621 56H646" marker-end="url(#ah)"/><path class="l" d="M751 56H776" marker-end="url(#ah)"/><path class="lr" d="M131 94V102H360V94"/><path class="lr" d="M521 94V102H750V94"/><circle class="pinb" cx="200" cy="126" r="11"/><text class="tpin" x="200" y="130" text-anchor="middle">1</text><text class="tr" x="218" y="130">Backwards</text><circle class="pinb" cx="590" cy="126" r="11"/><text class="tpin" x="590" y="130" text-anchor="middle">2</text><text class="tr" x="608" y="130">Repeated</text><circle class="pinb" cx="490" cy="30" r="11"/><text class="tpin" x="490" y="34" text-anchor="middle">3</text></svg>
-    <figcaption>Changing a saved plan before the redesign. Every step after View details is one the admin had to sit through.</figcaption>
+    <figcaption>Changing a saved plan before the redesign: six steps after View details.</figcaption>
   </figure>
   <ol class="probs">
-    <li><b>1</b><div><h3>Backwards</h3><p>The plan opened at Review. To change what moves, the admin stepped back through Check to Choose: the opposite of how the plan was made.</p></div></li>
+    <li><b>1</b><div><h3>Backwards</h3><p>To change what moves, the admin stepped back through Check to Choose: the opposite of how the plan was made.</p></div></li>
     <li><b>2</b><div><h3>Repeated steps</h3><p>After Choose, Check and Review ran a second time. Six steps for one change.</p></div></li>
     <li><b>3</b><div><h3>No record of what moved</h3><p>Choose listed every project as if nothing had happened. The admin had to work out which five were done and untick them, or move them twice.</p></div></li>
   </ol>
@@ -538,7 +537,7 @@
 <section id="edit-fix">
   <div class="prose">
     <h2>Fix</h2>
-    <p>Hypothesis: a simpler flow makes the tooling consistent, so it’s easier to use, and admin confidence and trust grow.</p>
+    <p>Hypothesis: a simpler, consistent flow is easier to use, so admin confidence and trust grow.</p>
   </div>
   <figure class="diagram slim">
     <svg viewBox="0 0 880 72" role="img" aria-label="After: edit opens Choose, prefilled with the saved plan, then Check, Review and Migrate: four steps, forwards."><rect class="n" x="0.5" y="10.5" width="100" height="52" rx="10"/><text class="t" x="50" y="41" text-anchor="middle">Edit</text><rect class="n-s" x="130.5" y="10.5" width="100" height="52" rx="10"/><text class="t" x="180" y="33" text-anchor="middle">Choose</text><text class="ta" x="180" y="51" text-anchor="middle">Prefilled</text><rect class="n" x="260.5" y="10.5" width="100" height="52" rx="10"/><text class="t" x="310" y="41" text-anchor="middle">Check</text><rect class="n" x="390.5" y="10.5" width="100" height="52" rx="10"/><text class="t" x="440" y="41" text-anchor="middle">Review</text><rect class="n" x="520.5" y="10.5" width="100" height="52" rx="10"/><text class="t" x="570" y="41" text-anchor="middle">Migrate</text><path class="la" d="M101 36H126" marker-end="url(#aa)"/><path class="l" d="M231 36H256" marker-end="url(#ah)"/><path class="l" d="M361 36H386" marker-end="url(#ah)"/><path class="l" d="M491 36H516" marker-end="url(#ah)"/><text class="tz a" x="660" y="41">Four steps, forwards</text></svg>

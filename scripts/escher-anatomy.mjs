@@ -254,7 +254,7 @@ const plateMarkup = k.plateHtml({
     { mark: "red", label: "Break-glass knob" },
   ],
   caption:
-    "A spring pushes the carriage toward act with approval, and each stop can hold it back, so it always rests on the strictest one. The ruler reads observe, propose and act with approval, left to right. Break glass moves the front stop to propose for every agent at once.",
+    "A spring pushes the carriage toward act with approval; each stop can hold it back, so it rests on the strictest. Break glass moves the front stop to propose for every agent at once.",
   body: `<div class="iso-stage">${svg}</div>`,
 });
 
@@ -450,6 +450,6 @@ writeFileSync(join(OUT, "anatomy.js"), live);
 const pagePath = join(OUT, "index.html");
 const page = readFileSync(pagePath, "utf8");
 const marked = /<!--ill:stops-->[\s\S]*?<!--\/ill:stops-->/;
-if (!marked.test(page)) throw new Error("index.html has no <!--ill:stops--> markers");
-writeFileSync(pagePath, page.replace(marked, () => markup));
+if (marked.test(page)) writeFileSync(pagePath, page.replace(marked, () => markup));
+else console.log("skip stops: not on the page");
 console.log("wrote anatomy.css, anatomy.js and the figure in index.html");

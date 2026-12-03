@@ -3,7 +3,7 @@
 html:has(.es-story){overflow-x:clip}
 html.cover-full .site-bar{opacity:0;pointer-events:none}
 .site-bar{transition:opacity .3s}
-.cs .es-story{position:relative;width:100vw;margin:0 0 0 calc(50% - 50vw);height:calc(100vh + 7 * 80vh)}
+.cs .es-story{position:relative;width:100vw;margin:0 0 0 calc(50% - 50vw);height:calc(100vh + 7 * 45vh)}
 @media(min-width:1200px){
   .cs article>.hero{grid-row:1}
   .cs article>.es-story{grid-column:1/-1;grid-row:2}
@@ -100,7 +100,7 @@ html.cover-full .site-bar{opacity:0;pointer-events:none}
 @media(min-width:1600px) and (min-height:900px){.cs .es-card{top:88px;padding:26px}.cs .es-h{font-size:24px}.cs .es-p{font-size:15px}}
 @media(max-width:1000px){.cs .es-meta span:nth-child(n+3){display:none}.cs .es-read{display:none}}
 @media(max-width:700px){
-  .cs .es-story{height:calc(100svh + 7 * 70svh)}
+  .cs .es-story{height:calc(100svh + 7 * 50svh)}
   .cs .es-stage{--x:calc((1 - var(--e,0)) * 16px);--g:calc(var(--x) + 10px);min-height:520px}
   .cs .es-top{height:50px;padding:0 var(--g) 0 calc(var(--g) + 4px)}
   .cs .es-meta,.cs .es-dots{display:none}

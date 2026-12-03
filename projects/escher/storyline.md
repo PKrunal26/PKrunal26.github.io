@@ -6,6 +6,14 @@ Built as `index.html` + `escher.css`. Product screens are drawn in HTML by `scri
 
 The page stays behind the password gate. Leave out customer names, design-partner names and anything from `.env` or `docs/_raw`.
 
+
+> **Edited 2026-12-03 (3-30-3 review).** Copy went from 2,191 to 1,745 words and 23 sections to 18. Visuals and stat rows that carry the story stay. The sections below are the original plan. What changed:
+> - Merged: Sketches into How we worked, Scanning into Data model, Model layer and Token optimisation into Models and tokens, Tools into Architecture, What I learned into Outcome.
+> - Cut: Fig 2 (stops) and the Web / Electron / Tauri builds row.
+> - Fig 3 was redrawn as the Outcome figure: one React frontend feeding the browser prototype (demos) and the Tauri app (product), using a real screen.
+> - The hero facts gained an Outcome line. The hero pin is 45vh per step (was 80vh).
+> - The figure generators skip markers that are no longer on the page.
+
 ---
 
 ## Hero

@@ -245,7 +245,7 @@
     });
     if (tab === 'files') {
       side.innerHTML = `<ol class="cw-list">${D.files.map((f, i) => `<li data-file="${i}"><code>${esc(f.path)}</code><span>${esc(f.role)}</span><em>${f.lines.length}</em></li>`).join('')}</ol>
-        <p class="cw-note">There’s no schema. Nothing reads these files together until a solver starts.</p>
+        <p class="cw-note">Nothing reads these files together until a solver starts.</p>
         <button type="button" class="cw-next" data-go="links">Next: what must agree →</button>`;
       side.querySelectorAll('[data-file]').forEach((li) => {
         li.addEventListener('pointerenter', () => focusFile(li.dataset.file));
@@ -272,7 +272,7 @@
       });
       pick(group);
     } else {
-      side.innerHTML = `<p class="cw-lead">Four failed runs from building the app. Each came down to one or two lines.</p>
+      side.innerHTML = `<p class="cw-lead">Four failed runs. Each came down to one or two lines.</p>
         <div class="cw-list f" role="group" aria-label="Failed runs">${D.fails.map((f) => `<button type="button" data-f="${f.key}" aria-pressed="${f.key === fail}">${esc(f.title)}<em>${esc(f.file.split('/').pop())}</em></button>`).join('')}</div>
         <div class="cw-run" id="cw-run"></div>`;
       const pick = (k) => {

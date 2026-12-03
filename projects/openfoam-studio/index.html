@@ -69,7 +69,7 @@
       </div>
       <div class="st" role="tabpanel" inert>
         <p class="st-h">Solving</p>
-        <p class="st-p">The steady solver ran 500 iterations and saved the fields every 50. The slice is the wind speed 5 m above the ground at each save.</p>
+        <p class="st-p">500 steady iterations, fields saved every 50. The slice is wind speed 5 m above the ground at each save.</p>
         <div class="st-legend"><span style="--c:#7aa2ff">U</span><span style="--c:#ffb54c">p</span><span style="--c:#45c79b">k</span><em>change per iteration</em></div>
         <canvas id="conv3d" role="img" aria-label="Mean change per iteration in U, p and k between saved iterations, from iteration 100 to 500, on a log scale."></canvas>
         <dl class="st-read"><div><dt>Iteration</dt><dd data-r="it">50</dd></div><div><dt>U</dt><dd data-r="U">–</dd></div><div><dt>p</dt><dd data-r="p">–</dd></div><div><dt>k</dt><dd data-r="k">–</dd></div></dl>
@@ -86,7 +86,7 @@
     <p class="s-load">Loading the case…</p>
   </div>
 </section>
-<p class="cap story-cap">OpenFOAM’s windAroundBuildings tutorial, meshed and solved on my machine with OpenFOAM 13. Every view here is read from that case’s files: the mesh, the boundary conditions, the saved fields and the velocity the streamlines follow.</p>
+<p class="cap story-cap">OpenFOAM’s windAroundBuildings tutorial, meshed and solved on my machine with OpenFOAM 13. Every view is read from that case’s files: mesh, boundary conditions, saved fields and the velocity the streamlines follow.</p>
 
 <div class="layout">
 <aside class="toc" aria-label="On this page">
@@ -135,7 +135,7 @@
 <section id="problem">
   <div class="prose">
     <h2>Problem</h2>
-    <p>OpenFOAM is one of the most capable CFD solvers there is, and one of the hardest to use. An engineer can describe a case in one sentence. OpenFOAM needs it as a folder of plain text files with no schema, and the files have to agree with each other.</p>
+    <p>OpenFOAM is one of the most capable CFD solvers and one of the hardest to use. An engineer can describe a case in one sentence. OpenFOAM needs a folder of schema-less text files that must all agree.</p>
   </div>
   <figure class="cw" id="cw" data-fluid-quiet>
     <div class="cw-top">
@@ -155,10 +155,10 @@
       <div class="cw-side" id="cw-side" role="tabpanel" aria-live="polite"></div>
       <div class="cw-wall" id="cw-wall"><p class="cw-load">Loading the case…</p></div>
     </div>
-    <figcaption>What OpenFOAM needs for that sentence: the eight files of the cavity case on this page, one bar per line. The failures are real runs from building the app.</figcaption>
+    <figcaption>That sentence as OpenFOAM needs it: the cavity case’s eight files, one bar per line. The failures are real runs from building the app.</figcaption>
   </figure>
   <div class="prose after">
-    <p>I first hit this during my <a href="../cfd-ml/">bachelor’s thesis</a>, then saw students in a CFD course get stuck the same way. I work in product design now, and this project is my way back into that field.</p>
+    <p>I first hit this in my <a href="../cfd-ml/">bachelor’s thesis</a>, then saw CFD course students get stuck the same way. I work in product design now, and this project is my way back into that field.</p>
   </div>
   <p class="pull">The hard part is the tooling, not the physics.</p>
 </section>
@@ -169,16 +169,16 @@
     <p>Engineers who understand fluid dynamics but don’t want to become OpenFOAM configuration specialists.</p>
   </div>
   <div class="cols">
-    <div><span class="spot" data-ic="wrench"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,96a64,64,0,0,1-94.94,56L73,217A24,24,0,0,1,39,183L104,126.94a64,64,0,0,1,80-90.29L144,80l5.66,26.34L176,112l43.35-40A63.8,63.8,0,0,1,224,96Z" opacity="0.2"/><path d="M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96,72.34,72.34,0,0,0,94,124.94L33.79,177c-.15.12-.29.26-.43.39a32,32,0,0,0,45.26,45.26c.13-.13.27-.28.39-.42L131.06,162A72,72,0,0,0,232,96,71.56,71.56,0,0,0,226.76,69ZM160,152a56.14,56.14,0,0,1-27.07-7,8,8,0,0,0-9.92,1.77L67.11,211.51a16,16,0,0,1-22.62-22.62L109.18,133a8,8,0,0,0,1.77-9.93,56,56,0,0,1,58.36-82.31l-31.2,33.81a8,8,0,0,0-1.94,7.1L141.83,108a8,8,0,0,0,6.14,6.14l26.35,5.66a8,8,0,0,0,7.1-1.94l33.81-31.2A56.06,56.06,0,0,1,160,152Z"/></svg></span><span class="n">Primary</span><h3>Mechanical and aerospace engineers</h3><p>They know the physics. They want a case running in minutes, with files they can still check.</p></div>
+    <div><span class="spot" data-ic="wrench"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,96a64,64,0,0,1-94.94,56L73,217A24,24,0,0,1,39,183L104,126.94a64,64,0,0,1,80-90.29L144,80l5.66,26.34L176,112l43.35-40A63.8,63.8,0,0,1,224,96Z" opacity="0.2"/><path d="M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96,72.34,72.34,0,0,0,94,124.94L33.79,177c-.15.12-.29.26-.43.39a32,32,0,0,0,45.26,45.26c.13-.13.27-.28.39-.42L131.06,162A72,72,0,0,0,232,96,71.56,71.56,0,0,0,226.76,69ZM160,152a56.14,56.14,0,0,1-27.07-7,8,8,0,0,0-9.92,1.77L67.11,211.51a16,16,0,0,1-22.62-22.62L109.18,133a8,8,0,0,0,1.77-9.93,56,56,0,0,1,58.36-82.31l-31.2,33.81a8,8,0,0,0-1.94,7.1L141.83,108a8,8,0,0,0,6.14,6.14l26.35,5.66a8,8,0,0,0,7.1-1.94l33.81-31.2A56.06,56.06,0,0,1,160,152Z"/></svg></span><span class="n">Primary</span><h3>Mechanical and aerospace engineers</h3><p>A case running in minutes, with files they can still check.</p></div>
     <div><span class="spot" data-ic="flask"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,216H48a8,8,0,0,1-6.86-12.12l30.48-50.8h0c13.23-2.48,32-1.41,56.37,10.92,32.25,16.33,54.75,12.91,67.5,7.65h0l19.34,32.23A8,8,0,0,1,208,216Z" opacity="0.2"/><path d="M221.69,199.77,160,96.92V40h8a8,8,0,0,0,0-16H88a8,8,0,0,0,0,16h8V96.92L34.31,199.77A16,16,0,0,0,48,224H208a16,16,0,0,0,13.72-24.23ZM110.86,103.25A7.93,7.93,0,0,0,112,99.14V40h32V99.14a7.93,7.93,0,0,0,1.14,4.11L183.36,167c-12,2.37-29.07,1.37-51.75-10.11-15.91-8.05-31.05-12.32-45.22-12.81ZM48,208l28.54-47.58c14.25-1.73,30.31,1.85,47.82,10.72,19,9.61,35,12.88,48,12.88a69.89,69.89,0,0,0,19.55-2.7L208,208Z"/></svg></span><span class="n">Secondary</span><h3>Researchers</h3><p>Quick sweeps across Reynolds number, geometry or model, without boilerplate case files for each run.</p></div>
-    <div><span class="spot" data-ic="prohibit"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.56,87.56,0,0,1-20.41,56.28L71.72,60.4A88,88,0,0,1,216,128ZM40,128A87.56,87.56,0,0,1,60.41,71.72L184.28,195.6A88,88,0,0,1,40,128Z"/></svg></span><span class="n">Not for</span><h3>Meshing and CAD</h3><p>GUI mesh generation and CAD import are a different problem, and out of scope.</p></div>
+    <div><span class="spot" data-ic="prohibit"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.56,87.56,0,0,1-20.41,56.28L71.72,60.4A88,88,0,0,1,216,128ZM40,128A87.56,87.56,0,0,1,60.41,71.72L184.28,195.6A88,88,0,0,1,40,128Z"/></svg></span><span class="n">Not for</span><h3>Meshing and CAD</h3><p>GUI meshing and CAD import are out of scope.</p></div>
   </div>
 </section>
 
 <section id="research">
   <div class="prose">
     <h2>Research</h2>
-    <p>Before building the agent, I read four papers on LLMs for CFD: MetaOpenFOAM, Foam-Agent 2.0, ChatCFD and CFDLLMBench. All four landed on the same loop: plan, generate, run, review. The review step mattered most.</p>
+    <p>Before building the agent, I read four papers on LLMs for CFD. All four landed on the same loop: plan, generate, run, review. The review step mattered most.</p>
   </div>
   <div class="bars">
     <div class="bars-group">
@@ -243,7 +243,7 @@
 <section id="describe">
   <div class="prose">
     <h2>Describe</h2>
-    <p>Type a case in plain English. The agent writes the case files in dependency order, so the patch names in the mesh match every boundary condition. Follow-up messages change only the files that need it.</p>
+    <p>Type a case in plain English. The agent writes the files in dependency order, so mesh patch names match every boundary condition. Follow-ups change only the files that need it.</p>
   </div>
   <div class="map" data-fluid-quiet>
     <p class="hint map-hint">Hover a highlighted phrase to see where it ends up.</p>
@@ -309,7 +309,7 @@ deltaT    0.005;</pre><p class="mn">2,000 time steps.</p></div>
 <section id="inspect">
   <div class="prose">
     <h2>Inspect</h2>
-    <p>The layout borrows from code editors: file tree on the left, editor in the middle, chat on the right. Files open as the agent writes them, and a Parameters tab turns the main values into fields you can edit without touching syntax.</p>
+    <p>The layout borrows from code editors: file tree left, editor centre, chat right. Files open as the agent writes them. A Parameters tab turns key values into fields you can edit without touching syntax.</p>
   </div>
   <div class="two block">
     <figure>
@@ -358,7 +358,7 @@ deltaT    0.005;</pre><p class="mn">2,000 time steps.</p></div>
       <div><dt>Exit</dt><dd class="ok">0</dd></div>
     </dl>
   </figure>
-  <p class="cap">A real run: the velocity field of the cavity case, read from its output files. Particles follow the solved flow. Move the cursor through it to stir the flow and read the velocity at any point.</p>
+  <p class="cap">A real run: the cavity’s velocity field, read from its output files. Particles follow the solved flow. Hover to stir it and read the velocity at any point.</p>
   <figure class="block">
     <div class="win run">
       <div class="w-bar"><span class="w-dots"><i></i><i></i><i></i></span><span class="w-title">Lid-driven cavity, Re=100, 2D, incompressible, run for 10 seconds</span><span class="w-chip">foamRun</span><span class="w-sp"></span><span class="w-btn">Generate</span><span class="w-btn pri">▶ Run</span></div>
@@ -376,7 +376,7 @@ deltaT    0.005;</pre><p class="mn">2,000 time steps.</p></div>
         </div>
       </div>
     </div>
-    <figcaption>The last lines of the same run. Every command, its output and its exit code stream in as they happen.</figcaption>
+    <figcaption>The end of the same run. Each command, its output and exit code stream in live.</figcaption>
   </figure>
   <figure class="chart hov" id="res-chart" data-fluid-quiet>
     <div class="legend"><span class="k-ux">Ux</span><span class="k-uy">Uy</span><span class="k-p">p</span></div>
@@ -462,7 +462,7 @@ FOAM exiting
         </aside>
       </div>
     </div>
-    <figcaption>The same pipeline in 2D, on three runs from the app, read from each run’s saved fields. Slices and clips need a third dimension, so they’re left out here. Bad Apple!! is a scripted stress test: 24 video frames seeded one after another into a water and air solve.</figcaption>
+    <figcaption>The same pipeline in 2D, on three app runs, read from their saved fields. Slices and clips need 3D, so they’re left out. Bad Apple!! is a scripted stress test: 24 video frames seeded in turn into a water and air solve.</figcaption>
   </figure>
   <div class="strips">
     <figure><div class="plate tight"><img src="media/field-step.webp" alt="Velocity magnitude in a backward-facing step: a fast core leaving the step and slow regions at the walls." width="1600" height="225" loading="lazy"></div><figcaption><b>“Pitz daily 2D, re 10”</b> Velocity magnitude. Height ×3.</figcaption></figure>
@@ -473,7 +473,7 @@ FOAM exiting
 <section id="setup">
   <div class="prose">
     <h2>Setup</h2>
-    <p>Docker and a model are the two things that stop people on day one. A health check runs on first launch, checks Docker, the OpenFOAM image and the model login, and repairs what it can. Bring your own key or point it at a local model through Ollama.</p>
+    <p>Docker and a model are what stop people on day one. On first launch, a health check tests Docker, the OpenFOAM image and the model login, and repairs what it can. Bring your own key or use a local model through Ollama.</p>
   </div>
   <div class="two block">
     <figure>
@@ -519,7 +519,7 @@ FOAM exiting
 <section id="architecture">
   <div class="prose">
     <h2>Architecture</h2>
-    <p>Electron starts a local Node server, and the React interface talks to it over REST, with live updates as server-sent events. All the real work lives in <code>core/</code>, plain Node with no Electron in it, so the whole pipeline runs and is tested without a window.</p>
+    <p>Electron starts a local Node server, and the React interface talks to it over REST, with live updates as server-sent events. All the real work lives in <code>core/</code>, plain Node, so the pipeline runs and is tested without a window.</p>
   </div>
   <figure class="diagram" data-fluid-quiet>
     <svg viewBox="0 0 880 420" class="arch" role="img" aria-label="Renderer talks to the local server over REST and server-sent events. The server calls core modules, which run commands in an OpenFOAM container through dockerode and call LLM providers. The container and the server share the project folder on disk. Electron starts the server and opens the window.">
@@ -572,7 +572,7 @@ FOAM exiting
 <section id="agent">
   <div class="prose">
     <h2>Agent loop</h2>
-    <p>Generation is a tool-calling loop, not one big prompt. The model gets eight tools and works until it calls <code>finish</code> or reaches 16 steps. Its instructions tell it to save the last steps for <code>blockMesh</code>, <code>checkMesh</code> and a short solver run, so it tests a case before calling it done.</p>
+    <p>Generation is a tool-calling loop, not one big prompt. The model gets eight tools and works until it calls <code>finish</code> or reaches 16 steps. It’s told to save the last steps for <code>blockMesh</code>, <code>checkMesh</code> and a short solver run, so it tests a case before calling it done.</p>
   </div>
   <figure class="diagram">
     <svg viewBox="0 0 880 250" id="loop" role="img" aria-label="The model calls a tool, gets the result back and repeats, up to 16 steps. When it calls finish, the loop ends with a summary.">
@@ -606,7 +606,7 @@ FOAM exiting
 <section id="knowledge">
   <div class="prose">
     <h2>Knowledge</h2>
-    <p>The agent looks things up instead of relying on memory. A keyword index covers 48 pages of the OpenFOAM 13 manual and 18 wiki pages, split at headings. Search returns the source path, so the agent can read the whole page and cite it.</p>
+    <p>The agent looks things up instead of relying on memory. A keyword index covers the OpenFOAM 13 manual and the wiki, split at headings. Search returns the source path, so the agent can read the whole page and cite it.</p>
   </div>
   <figure class="diagram">
     <div class="search" id="search" data-fluid-quiet>
@@ -615,7 +615,7 @@ FOAM exiting
       <div class="q next"><span class="qk">read_doc</span><span class="qv" id="readdoc">wiki/errors/common-failures.md</span></div>
       <div class="t-ex s-ex"><button type="button" data-q="Courant">Courant</button><button type="button" data-q="noSlip">noSlip</button><button type="button" data-q="pRefCell">pRefCell</button><button type="button" data-q="PIMPLE">PIMPLE</button><button type="button" data-q="empty patch">empty patch</button></div>
     </div>
-    <figcaption>Search the agent’s sources, split at the same headings: the wiki’s OpenFOAM pages and the manual’s section titles. Try another word.</figcaption>
+    <figcaption>The agent’s sources, split at the same headings: wiki pages and the manual’s section titles. Try another word.</figcaption>
   </figure>
   <div class="stats three">
     <div class="stat"><span class="num">48</span><p>Manual pages, scraped from the OpenFOAM 13 user guide</p></div>
@@ -655,7 +655,7 @@ FOAM exiting
     <div class="t-out" id="cmd-out" aria-live="polite"></div>
   </div>
   <div class="cols">
-    <div><span class="spot" data-ic="arrows-clockwise"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M216,128a88,88,0,1,1-88-88A88,88,0,0,1,216,128Z" opacity="0.2"/><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg></span><h3>Fresh each time</h3><p>No container outlives its command, so no state leaks between runs.</p></div>
+    <div><span class="spot" data-ic="arrows-clockwise"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M216,128a88,88,0,1,1-88-88A88,88,0,0,1,216,128Z" opacity="0.2"/><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg></span><h3>Fresh each time</h3><p>No state leaks between runs.</p></div>
     <div><span class="spot" data-ic="windows-logo"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M128,144h80v72l-80-14.55ZM32,184l64,11.64V144H32ZM128,54.55V112h80V40ZM32,112H96V60.36L32,72Z" opacity="0.2"/><path d="M208,136H128a8,8,0,0,0-8,8v57.45a8,8,0,0,0,6.57,7.88l80,14.54A7.61,7.61,0,0,0,208,224a8,8,0,0,0,8-8V144A8,8,0,0,0,208,136Zm-8,70.41-64-11.63V152h64ZM96,136H32a8,8,0,0,0-8,8v40a8,8,0,0,0,6.57,7.87l64,11.64a8.54,8.54,0,0,0,1.43.13,8,8,0,0,0,8-8V144A8,8,0,0,0,96,136Zm-8,50.05-48-8.73V152H88ZM213.13,33.86a8,8,0,0,0-6.56-1.73l-80,14.55A8,8,0,0,0,120,54.55V112a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V40A8,8,0,0,0,213.13,33.86ZM200,104H136V61.22l64-11.63ZM101.13,54.22a8,8,0,0,0-6.56-1.73l-64,11.64A8,8,0,0,0,24,72v40a8,8,0,0,0,8,8H96a8,8,0,0,0,8-8V60.36A8,8,0,0,0,101.13,54.22ZM88,104H40V78.68L88,70Z"/></svg></span><h3>Windows paths</h3><p>The usual <code>src:dst</code> bind broke on the colon in <code>C:\</code>, so mounts use an explicit mount object.</p></div>
     <div><span class="spot" data-ic="check-square"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M216,48V208a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z" opacity="0.2"/><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM208,208V48H48V208H208Z"/></svg></span><h3>Honest exit codes</h3><p>The stream can end before Docker records the exit code, so the runner polls until it’s final instead of guessing.</p></div>
   </div>
@@ -664,7 +664,7 @@ FOAM exiting
 <section id="recovery">
   <div class="prose">
     <h2>Recovery</h2>
-    <p>Recovery has two tiers. Known failures are matched by pattern and fixed by set rules, with no model call. Anything else goes to an LLM reviewer, which returns a corrected file or says it can’t identify the problem instead of guessing.</p>
+    <p>Known failures are matched by pattern and fixed by set rules, with no model call. Anything else goes to an LLM reviewer, which returns a corrected file or says it can’t tell, instead of guessing.</p>
   </div>
   <figure class="diagram" data-fluid-quiet>
     <svg viewBox="0 0 880 300" id="tiers" role="img" aria-label="A failed log goes to pattern matching. Known errors get a rule fix; unknown errors go to the LLM reviewer. Both produce a diff that needs approval, then the case re-runs, at most three times.">
@@ -697,7 +697,7 @@ FOAM exiting
 <section id="storage">
   <div class="prose">
     <h2>Storage and streams</h2>
-    <p>There’s no database. Each project is a folder, with append-only logs for runs and commands. Generation, runs and repairs all reach the interface as server-sent events.</p>
+    <p>There’s no database. Each project is a folder. Generation, runs and repairs all reach the interface as server-sent events.</p>
   </div>
   <div class="two block">
     <figure class="pane">
@@ -730,14 +730,14 @@ FOAM exiting
   <div class="cols">
     <div><span class="spot" data-ic="folder-open"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,88v24H69.77a8,8,0,0,0-7.59,5.47L32,208V64a8,8,0,0,1,8-8H93.33a8,8,0,0,1,4.8,1.6L128,80h72A8,8,0,0,1,208,88Z" opacity="0.2"/><path d="M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Zm112,136H43.1l26.67-80H232Z"/></svg></span><h3>Plain files</h3><p>An OpenFOAM case is already plain files, so the same folder opens in ParaView or a terminal. Nothing is locked inside the app.</p></div>
     <div><span class="spot" data-ic="list-plus"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M216,64V192H40V64Z" opacity="0.2"/><path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm104,48H40a8,8,0,0,0,0,16H144a8,8,0,0,0,0-16Zm88,0H216V168a8,8,0,0,0-16,0v16H184a8,8,0,0,0,0,16h16v16a8,8,0,0,0,16,0V200h16a8,8,0,0,0,0-16Z"/></svg></span><h3>Append-only</h3><p>Runs and commands are added as new lines and never rewritten, so a crash can’t corrupt the history.</p></div>
-    <div><span class="spot" data-ic="plugs-connected"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M185,127,127,185a24,24,0,0,1-33.94,0L71,162.91A24,24,0,0,1,71,129L129,71a24,24,0,0,1,33.94,0L185,93.09A24,24,0,0,1,185,127Z" opacity="0.2"/><path d="M237.66,18.34a8,8,0,0,0-11.32,0l-52.4,52.41-5.37-5.38a32.05,32.05,0,0,0-45.26,0L100,88.69l-6.34-6.35A8,8,0,0,0,82.34,93.66L88.69,100,65.37,123.31a32,32,0,0,0,0,45.26l5.38,5.37-52.41,52.4a8,8,0,0,0,11.32,11.32l52.4-52.41,5.37,5.38a32.06,32.06,0,0,0,45.26,0L156,167.31l6.34,6.35a8,8,0,0,0,11.32-11.32L167.31,156l23.32-23.31a32,32,0,0,0,0-45.26l-5.38-5.37,52.41-52.4A8,8,0,0,0,237.66,18.34Zm-116.29,161a16,16,0,0,1-22.62,0L76.69,157.25a16,16,0,0,1,0-22.62L100,111.31,144.69,156Zm57.94-57.94h0L156,144.69,111.31,100l23.32-23.31a16,16,0,0,1,22.62,0l22.06,22a16,16,0,0,1,0,22.63ZM88.57,35A8,8,0,0,1,103.43,29l8,20A8,8,0,0,1,96.57,55ZM24.57,93A8,8,0,0,1,35,88.57l20,8A8,8,0,0,1,49,111.43l-20-8A8,8,0,0,1,24.57,93ZM231.43,163a8,8,0,0,1-10.4,4.46l-20-8A8,8,0,1,1,207,144.57l20,8A8,8,0,0,1,231.43,163Zm-64,58.06A8,8,0,0,1,152.57,227l-8-20A8,8,0,0,1,159.43,201Z"/></svg></span><h3>One stream per job</h3><p>Closing the request cancels the job, and on a run that kills the container.</p></div>
+    <div><span class="spot" data-ic="plugs-connected"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M185,127,127,185a24,24,0,0,1-33.94,0L71,162.91A24,24,0,0,1,71,129L129,71a24,24,0,0,1,33.94,0L185,93.09A24,24,0,0,1,185,127Z" opacity="0.2"/><path d="M237.66,18.34a8,8,0,0,0-11.32,0l-52.4,52.41-5.37-5.38a32.05,32.05,0,0,0-45.26,0L100,88.69l-6.34-6.35A8,8,0,0,0,82.34,93.66L88.69,100,65.37,123.31a32,32,0,0,0,0,45.26l5.38,5.37-52.41,52.4a8,8,0,0,0,11.32,11.32l52.4-52.41,5.37,5.38a32.06,32.06,0,0,0,45.26,0L156,167.31l6.34,6.35a8,8,0,0,0,11.32-11.32L167.31,156l23.32-23.31a32,32,0,0,0,0-45.26l-5.38-5.37,52.41-52.4A8,8,0,0,0,237.66,18.34Zm-116.29,161a16,16,0,0,1-22.62,0L76.69,157.25a16,16,0,0,1,0-22.62L100,111.31,144.69,156Zm57.94-57.94h0L156,144.69,111.31,100l23.32-23.31a16,16,0,0,1,22.62,0l22.06,22a16,16,0,0,1,0,22.63ZM88.57,35A8,8,0,0,1,103.43,29l8,20A8,8,0,0,1,96.57,55ZM24.57,93A8,8,0,0,1,35,88.57l20,8A8,8,0,0,1,49,111.43l-20-8A8,8,0,0,1,24.57,93ZM231.43,163a8,8,0,0,1-10.4,4.46l-20-8A8,8,0,1,1,207,144.57l20,8A8,8,0,0,1,231.43,163Zm-64,58.06A8,8,0,0,1,152.57,227l-8-20A8,8,0,0,1,159.43,201Z"/></svg></span><h3>One stream per job</h3><p>Closing the request cancels the job. On a run, that also kills the container.</p></div>
   </div>
 </section>
 
 <section id="pipeline">
   <div class="prose">
     <h2>Results pipeline</h2>
-    <p>After a run, <code>foamToVTK</code> converts every time step inside the container. The server builds a list of steps and patches, and the interface fetches each step when it’s needed. vtk.js has no reader for this format, so I wrote one.</p>
+    <p>After a run, <code>foamToVTK</code> converts every time step inside the container. The server builds a list of steps and patches, and the interface fetches each step when it’s needed.</p>
   </div>
   <figure class="diagram">
     <svg viewBox="0 0 880 200" role="img" aria-label="Case folder to foamToVTK in Docker, to VTK files, to the manifest API, to a custom parser, surface extraction and a cache, to the vtk.js viewer.">
@@ -755,7 +755,7 @@ FOAM exiting
     </svg>
   </figure>
   <div class="cols">
-    <div><span class="spot" data-ic="code"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M240,128l-48,40H64L16,128,64,88H192Z" opacity="0.2"/><path d="M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z"/></svg></span><h3>Own parser</h3><p>vtk.js has no reader for legacy unstructured VTK files, so the interface parses them itself.</p></div>
+    <div><span class="spot" data-ic="code"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M240,128l-48,40H64L16,128,64,88H192Z" opacity="0.2"/><path d="M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z"/></svg></span><h3>Own parser</h3><p>vtk.js has no reader for legacy unstructured VTK files, so I wrote one.</p></div>
     <div><span class="spot" data-ic="stack"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,80l-96,56L32,80l96-56Z" opacity="0.2"/><path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z"/></svg></span><h3>Cached steps</h3><p>Parsed steps are kept in memory, so scrubbing through time never reads from disk twice.</p></div>
     <div><span class="spot" data-ic="cube"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M128,129.09V232a8,8,0,0,1-3.84-1l-88-48.16a8,8,0,0,1-4.16-7V80.2a8,8,0,0,1,.7-3.27Z" opacity="0.2"/><path d="M223.68,66.15,135.68,18h0a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32h0l80.34,44L128,120,47.66,76ZM40,90l80,43.78v85.79L40,175.82Zm96,129.57V133.82L216,90v85.78Z"/></svg></span><h3>One engine</h3><p>All vtk.js code sits behind one class. When WebGL drops its context, the viewer recovers instead of going blank.</p></div>
   </div>
@@ -778,7 +778,7 @@ FOAM exiting
 <section id="validation">
   <div class="prose">
     <h2>Validation</h2>
-    <p>Physics is in the test suite. One stage runs the lid-driven cavity and compares the velocity along its centreline with Ghia et al. (1982), and a physics regression fails the build.</p>
+    <p>Physics is in the test suite. One stage runs the lid-driven cavity and compares centreline velocity with Ghia et al. (1982). A physics regression fails the build.</p>
   </div>
   <figure class="chart hov" id="ghia-chart" data-fluid-quiet>
     <div class="legend"><span class="k-run">OpenFOAM Studio run</span><span class="k-ref">Ghia et al. (1982)</span></div>
@@ -826,7 +826,7 @@ FOAM exiting
 <section id="outcome">
   <div class="prose">
     <h2>Outcome</h2>
-    <p>Version 1.0.2 is out on GitHub for macOS and Windows, under the MIT licence. It’s validated on the lid-driven cavity and works best on incompressible laminar cases for now. Next, I’m sharing it with a professor for feedback.</p>
+    <p>Version 1.0.2 is out on GitHub for macOS and Windows. It’s validated on the lid-driven cavity and works best on incompressible laminar cases for now. Next, I’m sharing it with a professor for feedback.</p>
   </div>
   <a class="release" href="https://github.com/PKrunal26/openfoam-studio/releases" target="_blank" rel="noopener">
     <span class="rel-h"><span class="spot" data-ic="package"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M128,129.09V232a8,8,0,0,1-3.84-1l-88-48.18a8,8,0,0,1-4.16-7V80.18a8,8,0,0,1,.7-3.25Z" opacity="0.2"/><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"/></svg></span><span><b>OpenFOAM Studio v1.0.2</b><span class="rel-tag">Latest</span><small>14 June 2026 · MIT licence · OpenFOAM 13</small></span><span class="ic rel-go" data-ic="arrow-up-right"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg></span></span>

@@ -280,7 +280,7 @@ const who = `<figure class="art live who" data-live="who" data-on="0" aria-label
 <div class="who-top"><div class="seg" role="group" aria-label="Show"><button type="button" data-on="0" aria-pressed="true">The card</button><button type="button" data-on="1" aria-pressed="false">Who wrote it</button></div><p class="who-key"><span class="m">Model</span><span class="t">build_findings tool</span></p></div>
 <div class="who-card"><p class="who-m who-hl"><i class="sx-cb"></i><b>2 findings · 1 critical internet exposure</b><em>headline</em></p><p class="who-m who-ld">The bucket is the one to act on today; the Lambda health cluster is worth watching, not fixing.<em>lead</em></p>
 ${findRows.map(([t, , a, k, kl], i) => `<div class="who-row"><div class="who-t"><i class="sx-cb"></i><span><b>${t}</b><small>${a}</small></span><span class="sx-sev ${k}">${kl}</span><em>row</em></div><p class="who-m who-note">${i ? "Watch, don’t fix: all three share one health signal." : "Anyone on the internet can read every object in it."}<em>note</em></p></div>`).join("")}</div>
-<p class="who-cap">The model can’t type a severity, a resource or a count. It writes the framing, and the rows arrive from the tool through React context.</p></figure>`;
+<p class="who-cap">The model can’t type a severity, a resource or a count. Rows arrive from the tool through React context.</p></figure>`;
 
 // ── Stack, with real logos
 const STACK = [

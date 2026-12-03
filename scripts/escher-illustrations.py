@@ -27,7 +27,7 @@ for i, (ic, name, text) in enumerate(ROLES):
                   f'<span class="role-tag">Primary user</span><b>{name}</b><p>{text}</p></div>')
     else:
         cards += f'<div class="role"><span class="role-ic"><span class="ic" data-ic="{ic}"></span></span><b>{name}</b><p>{text}</p></div>'
-ILL['roles'] = f'<div class="roles">{cards}</div><p class="roles-note">Each role has its own test journeys in the prompt matrix: 70 in all, four or five turns each.</p>'
+ILL['roles'] = f'<div class="roles">{cards}</div><p class="roles-note">The prompt matrix tests every role: 70 journeys, four or five turns each.</p>'
 
 # 3. Three surfaces, 4. principles, 7. lessons: icons, filled in by scripts/escher-icons.py.
 ILL['s-reactive'] = spot('bell-ringing')

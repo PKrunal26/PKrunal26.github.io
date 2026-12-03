@@ -592,3 +592,36 @@ main.cs{max-width:1168px;padding-inline:40px}
 /* Diagram fills: plain tokens, no dither. */
 .cs .i-tok{fill:var(--chip)}
 .cs .i-cur{fill:var(--strong);stroke:var(--bg);stroke-width:1.2;stroke-linejoin:round}
+/* Tools sit inside Architecture now; the full lists fold away. */
+.sub .toolsets{margin-top:32px}
+.toolset details summary{cursor:pointer;list-style:none;font-size:13px;color:var(--soft);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px;width:max-content}
+.toolset details summary::-webkit-details-marker{display:none}
+.toolset details[open] summary{margin-bottom:12px}
+.toolset.key details summary{color:var(--muted)}
+.sub .tiers + .prose{margin-top:32px}
+/* Outcome: one frontend, two places. The screen is a capture of the page's own scan answer. */
+.oc{margin:56px 0 0;display:flex;flex-direction:column;align-items:center}
+.oc-src{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;background:var(--strong);color:var(--bg);font-size:14px}
+.oc-src .lg{width:18px;height:18px}
+.oc-src small{color:color-mix(in srgb,var(--bg) 60%,transparent);font-size:12px}
+.oc-wires{display:block;width:100%;height:64px}
+.oc-pair{display:grid;grid-template-columns:1fr 1fr;gap:48px;width:100%;align-items:start}
+.oc-dev p{margin:18px 0 0;text-align:center;font-size:14px;line-height:1.4}
+.oc-dev p b{display:block;font-weight:500;color:var(--strong)}
+.oc-dev p span{display:inline-flex;align-items:center;gap:6px;color:var(--soft);font-size:13px}
+.oc-dev p .lg{width:14px;height:14px}
+.oc-scr{position:relative;line-height:0}
+.oc-scr img{display:block;width:100%;height:auto}
+.oc-browser{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--panel);box-shadow:0 18px 40px -24px rgba(0,0,0,.25)}
+.oc-chrome{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--rule)}
+.oc-chrome i{width:8px;height:8px;border-radius:50%;background:var(--rule)}
+.oc-url{margin:0 auto;padding:3px 40px;border-radius:6px;background:var(--bg);font-size:11px;color:var(--muted);font-family:'Geist Mono',ui-monospace,monospace}
+.oc-laptop{padding:0 6%}
+.oc-lid{padding:10px 10px 14px;border-radius:14px 14px 4px 4px;background:#1d1c1b;box-shadow:0 18px 40px -24px rgba(0,0,0,.35)}
+.oc-lid .oc-scr{border-radius:4px;overflow:hidden}
+.oc-base{height:12px;margin:0 -8%;border-radius:0 0 12px 12px;background:linear-gradient(#d9d8d4,#bfbeb9)}
+.oc-ping{position:absolute;left:53%;top:51%;width:12%;height:5%;transform:translate(-50%,-50%);border:2px solid var(--red);border-radius:6px;opacity:0;animation:oc-ping 3.2s ease-in-out infinite}
+@keyframes oc-ping{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}30%,60%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.oc figcaption{margin-top:28px;font-size:13px;color:var(--soft);text-align:center}
+@media (prefers-reduced-motion:reduce){.oc-ping{animation:none;opacity:1;transform:translate(-50%,-50%)}}
+@media (max-width:720px){.oc-wires{display:none}.oc-pair{grid-template-columns:1fr;gap:36px;margin-top:28px}}

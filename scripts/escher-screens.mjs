@@ -76,7 +76,7 @@ function nav(items, active) {
 const OPERATE = [["note-pencil", "New session", "⌘N"], ["cloud", "Cloud estate"], ["git-branch", "Codebases"], ["plug", "Integrations"], ["bell", "Alerts"], ["calendar-check", "Automations"]];
 const DESIGN = [["note-pencil", "New session"], ["books", "Playbooks"], ["download-simple", "Import"], ["wrench", "Tools"], ["book-open", "Knowledge"], ["flask", "Playground"], ["robot", "Agents"], ["graduation-cap", "Skills"]];
 const DRAFTS = [["RDS Read-Replica Failover", "v0.3"], ["GKE Autoscaler Tune", "v0.2"], ["VNet Peering Mesh", "v0.1"], ["TLS Certificate Renewal", "v0.1"]];
-const PUBLISHED = [["Remediate Open Security Groups", "v1"], ["S3 Lifecycle Policy", "v1"], ["EKS Node-Group Rotation", "v2"], ["IAM Access-Key Rotation", "v1"]];
+const PUBLISHED = [["Remediate Open Security Groups", "v1"], ["S3 Public Access Lockdown", "v1"], ["EKS Node-Group Rotation", "v2"], ["IAM Access-Key Rotation", "v1"]];
 function side(mode, { active = "New session", analysis = [], executions = [], playbook = "" } = {}) {
   const sw = `<div class="sx-mode"><span${mode === "operate" ? ' class="on"' : ""}>${ic("chat-circle")}Operate</span><span${mode === "design" ? ' class="on"' : ""}>${ic("pencil-simple-line")}Design</span></div>`;
   let body = "";
@@ -95,15 +95,55 @@ const scope = `<span class="sx-scope">${logo("aws")}prod</span>`;
 const user = (t) => `<p class="sx-u">${t}</p>`;
 const worked = (t) => `<p class="sx-work">${ic("caret-right")}${t}</p>`;
 
-// ── Home
-const PROMPTS = ["How do I fix the top security issue?", "What did EBS snapshots cost us last month?", "How does security posture compare across our 6 accounts?", "Which teams own the non-compliant resources?", "Are there any unhealthy targets in our target groups?"];
+// Suggested questions, still used by the One turn demo.
+const PROMPTS = ["How do I fix the top security issue?", "What did EBS snapshots cost us last month?", "How does security posture compare across our 3 accounts?", "Which teams own the non-compliant resources?", "Are there any unhealthy targets in our target groups?"];
+// ── Home: one question. The chat keeps a short answer; the report opens in the canvas beside it.
+// Seeded demo estate: 41 buckets in prod, one public (sellers-exports), read from AWS Config at 4:21 PM
+// on May 30. CloudTrail shows the data-eng role opened it on May 12. exports-cdn (CloudFront) serves it;
+// batch (EC2) reads it through an IAM role and keeps working after the fix.
+const fx2Node = (mark, name, type, w, cls = "") => `<div class="fx2-n${cls ? " " + cls : ""}" style="--w:${w}px"><span class="fx2-mk">${mark}</span><span class="fx2-nt"><b>${name}</b><small>${type}</small></span></div>`;
+const fx2Edge = (label, cls) => `<div class="fx2-e ${cls}"><small>${label}</small><i></i></div>`;
+const fx2Map = `<div class="fx2-path">
+${fx2Node(ic("globe"), "Internet", "Anyone", 72, "fx2-net")}
+${fx2Edge("public URL", "fx2-pub")}
+${fx2Node(logo("aws-cloudfront"), "exports-cdn", "CloudFront", 100)}
+${fx2Edge("origin", "fx2-pub")}
+${fx2Node(logo("aws-s3"), "sellers-exports", "<em>Public</em> S3 bucket", 116, "fx2-hotn")}
+${fx2Edge("IAM role", "fx2-int")}
+${fx2Node(logo("aws-ec2"), "batch", "EC2 instance", 92)}
+</div>`;
+const FX2_TRAIL = [
+  ["lock-simple-open", "May 12, 2:54 PM", "Block Public Access turned off", "DeletePublicAccessBlock by the data-eng role"],
+  ["file-text", "May 12, 3:08 PM", "Bucket policy lets anyone read every object", "PutBucketPolicy by the data-eng role"],
+  ["magnifying-glass", "Today, 4:21 PM", "Escher found it in AWS Config", "41 buckets checked, read-only"],
+];
+const FX2_DIFF = [
+  ["del", "Anyone can read every object"],
+  ["add", "Only exports-cdn can read, through origin access control"],
+  ["add", "Block Public Access on"],
+];
+const fx2Report = `<div class="sx-canvas fx2-cv"><p class="sx-cbar">${ic("presentation-chart")}<b>Public exposure in prod</b>${ic("x", "dim")}</p>
+<div class="fx2-doc">
+<div class="fx2-top"><h5>sellers-exports is open to the internet</h5><p>1 of 41 S3 buckets in prod, from AWS Config at 4:21 PM and CloudTrail.</p></div>
+<div class="fx2-sec"><p class="fx2-h">How it’s reached<span class="fx2-leg"><span class="fx2-l-pub"><i></i>Public</span><span class="fx2-l-int"><i></i>Internal</span></span></p>${fx2Map}</div>
+<div class="fx2-sec"><p class="fx2-h">Public for 18 days<span class="fx2-meta">From CloudTrail</span></p>
+<ol class="fx2-trail">${FX2_TRAIL.map(([i, t, e, w]) => `<li><span class="fx2-ti">${ic(i)}</span><time>${t}</time><span class="fx2-tx"><b>${e}</b><small>${w}</small></span></li>`).join("")}</ol></div>
+<div class="fx2-sec"><p class="fx2-h">What the fix changes</p>
+<ul class="fx2-diff">${FX2_DIFF.map(([k, t]) => `<li class="fx2-${k}"><span>${k === "del" ? "−" : "+"}</span>${t}</li>`).join("")}</ul></div>
+</div>
+<div class="fx2-foot"><span class="fx2-keep">${ic("check-circle")}batch keeps its access through its IAM role</span><span class="fx2-ghost">${ic("bookmark-simple")}Save as finding</span><span class="fx2-btn">Plan the fix</span></div>
+</div>`;
 const home = fit(
-  side("operate", { analysis: [["chat-circle", "Public exposure in prod"]] }) +
-  `<div class="sx-main sx-home"><span class="sx-btn sx-art">${ic("sidebar-simple")}Artifacts</span><div class="sx-grid" aria-hidden="true"></div>
-<div class="sx-hc"><h4 class="sx-hi">Good afternoon, <i>Sam</i></h4>
-<div class="sx-comp big" data-type='${esc(JSON.stringify(PROMPTS.slice(0, 3)))}'><span class="sx-ph" data-ph="What can I help you investigate?">What can I help you investigate?</span><div class="sx-row">${ic("plus")}${scope}${ic("caret-down", "dim")}<span class="sx-sp"></span><span class="sx-seg"><span class="on">${ic("chat-text")}Ask</span><span>${ic("wrench")}Execute</span></span><span class="sx-send dark">${ic("paper-plane-tilt")}</span></div></div>
-<ul class="sx-sug">${PROMPTS.map((p) => `<li>${p}${ic("arrow-up-right")}</li>`).join("")}</ul></div></div>`,
-  { label: "Escher home: a greeting, the composer scoped to the prod AWS profile with Ask and Execute modes, and five suggested questions.", fx: 300 }
+  side("operate", { analysis: [["chat-circle", "Public exposure in prod", true]] }) +
+  `<div class="sx-main sx-split fx2-split"><div class="sx-thread"><p class="sx-bar">${ic("play")}<b>Public exposure in prod</b>${scope}</p>
+${user("Are any of our S3 buckets public?")}${worked("Worked for 6s · 6 tool calls")}
+<p class="fx2-lead">Yes, one: <b>sellers-exports</b> has been readable by anyone since May 12, through <b>exports-cdn</b>.</p>
+<p class="fx2-sub">The other 40 buckets in prod are private. I checked all 41 against AWS Config at 4:21 PM.</p>
+<p class="fx2-ref"><span class="fx2-ri">${ic("presentation-chart")}</span><span><b>Public exposure in prod</b><small>Report, open beside this chat</small></span></p>
+<p class="fx2-sub">The fix is small and keeps batch working. Want me to plan it?</p>
+${composer("Ask a follow-up…")}</div>
+${fx2Report}</div>`,
+  { label: "Escher answering “Are any of our S3 buckets public?”: yes, one, sellers-exports, has been readable by anyone since May 12 through exports-cdn; the other 40 of 41 buckets are private, checked against AWS Config at 4:21 PM. A report in the canvas beside the chat maps the path from the internet through the exports-cdn CloudFront distribution to the bucket, which the EC2 instance batch also reads through an IAM role. A CloudTrail timeline shows the data-eng role turned off Block Public Access and opened the bucket policy on May 12. The fix replaces public read with origin access control for exports-cdn and turns Block Public Access on, and batch keeps its access. Buttons plan the fix or save it as a finding.", fx: 300 }
 );
 
 // ── Ask: a scan answer with the critical finding open in the canvas
@@ -125,13 +165,13 @@ const ask = fit(
   side("operate", { analysis: [["chat-circle", "Public exposure in prod", true]] }) +
   `<div class="sx-main sx-split"><div class="sx-thread"><p class="sx-bar">${ic("play")}<em>F-1</em><b>Public exposure in prod</b>${scope}</p>
 ${user("Where is prod actually at risk? Scan it and show me what is worth recording.")}${worked("Worked for 9s")}
-<p class="sx-a">Scanned all three accounts. Two issue types are worth recording: one is a security exposure, the other is reliability headroom.</p>${fcard}
+<p class="sx-a">Scanned prod. Two issue types are worth recording: one is a security exposure, the other is reliability headroom.</p>${fcard}
 <p class="sx-acts">${ic("copy")}${ic("thumbs-up")}${ic("thumbs-down")}<span>May 30, 2026 · 10:11 PM</span></p>
 ${user("Hold on, that bucket is called sellers-exports. Isn’t being public the point of it?")}${worked("Worked for 8s")}
 <p class="sx-a">The name is not the permission. <code>sellers-exports</code> describes what the bucket holds, not who may read it, and it is served through CloudFront…</p>
 ${composer("What can I help you investigate?")}</div>
 <div class="sx-canvas"><p class="sx-cbar">${ic("lightbulb")}<b>1 S3 bucket with the public…</b><span class="sx-saved">${ic("check")}Saved</span><span class="sx-btn">${ic("wrench")}Resolve finding</span>${ic("arrows-out-simple", "dim")}</p>
-<div class="sx-doc"><em class="sx-id">#ufnd_xysj</em><h5>1 S3 bucket with the public-access block disabled</h5><p class="sx-desc">With the public-access block off, a single permissive bucket policy or object ACL is enough to expose this data to anyone on the internet.</p>
+<div class="sx-doc"><em class="sx-id">#F-1</em><h5>1 S3 bucket with the public-access block disabled</h5><p class="sx-desc">With the public-access block off, a single permissive bucket policy or object ACL is enough to expose this data to anyone on the internet.</p>
 <p class="sx-sec">Evidence <span>${ic("arrow-up-right")}Open all ${ic("caret-down")}</span></p><div class="sx-ev">${["Bucket policy", "Public access block", "Object ACL"].map((t) => `<span>${logo("aws")}${t}${ic("arrow-up-right", "dim")}</span>`).join("")}</div>
 <p class="sx-sec">Details ${ic("caret-down")}</p><dl class="sx-dl">${details.map(([i, k, v]) => `<div><dt>${ic(i)}${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div></div>`,
   { label: "A scan answer listing two findings, one critical. The critical finding is open in the canvas beside the thread, with its evidence, severity, effort and owner.", fx: 744 }
@@ -147,23 +187,23 @@ function pyLine(s) {
 }
 
 // ── Design mode: the library, and one playbook
-const PBSTEPS = [["Pre-check & guardrails", "aws.pre_check_guardrails", "reused"], ["Discover targets", "aws.discover_targets", "generated"], ["Evaluate & plan", "aws.evaluate_plan", "reused"], ["Apply the change", "aws.apply_lifecycle", "reused"]];
-const props = [["Type", "IaC"], ["Language", `${logo("terraform")} Terraform`], ["Category", "Cost optimization"], ["Steps", "4"], ["Duration", "~2m"], ["Blast radius", "Low"], ["Successful runs", "17/18"], ["Evidence", "4/4 verified"], ["Last modified", "1 week ago"]];
+const PBSTEPS = [["Snapshot the bucket policy", "aws.snapshot_bucket_policy", "reused"], ["Turn on Block Public Access", "aws.put_public_access_block", "reused"], ["Remove the wildcard grant", "aws.strip_wildcard_grant", "reused"], ["Check an anonymous read fails", "aws.verify_anonymous_denied", "generated"]];
+const props = [["Type", "Script"], ["Language", `${logo("python")} Python`], ["Category", "Security"], ["Steps", "4"], ["Duration", "~1m"], ["Blast radius", "Low"], ["Successful runs", "34/34"], ["Evidence", "4/4 verified"], ["Last modified", "1 week ago"]];
 const libView = `<div class="sx-view sx-lib" data-v="lib"><h4 class="sx-hi left">Good evening, Sam</h4><p class="sx-sub">Here’s where your library stands.</p>
 <div class="sx-kpi"><div><b>17</b><small>Published</small></div><div><b>4</b><small>Drafts</small></div><div><b>96%</b><small>Avg success</small></div><div class="warn"><b>4</b><small>Need attention</small></div></div>
 <div class="sx-comp big"><span class="sx-ph">Ask about your playbooks, or describe one to build…</span><div class="sx-row">${ic("plus")}<span class="sx-sp"></span><span class="sx-send dark">${ic("paper-plane-tilt")}</span></div></div>
 <ul class="sx-sug">${["Cross-Region Failover for Multi-AZ Databases is down to an 86% success rate. What’s failing in its recent runs?", "Show me my 4 draft playbooks and what each one still needs before it can be published.", "Walk me through my security coverage: what’s protected and where are the gaps?", "I want to build a new playbook from scratch."].map((p) => `<li>${p}${ic("arrow-up-right")}</li>`).join("")}</ul></div>`;
-const pbView = `<div class="sx-view sx-pbv" data-v="pb"><p class="sx-crumb">${logo("aws")}AWS<i>·</i>Created<i>·</i><b class="sx-live"></b>Published v1<span class="sx-btn dark">${ic("play")}Run</span></p><h4 class="sx-hi left">S3 Lifecycle Policy</h4><p class="sx-sub">Apply tiered lifecycle rules to buckets to move cold objects to cheaper storage classes.</p>
-<dl class="sx-props">${props.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><p class="sx-tags"><span>cost</span><span>storage</span></p>
+const pbView = `<div class="sx-view sx-pbv" data-v="pb"><p class="sx-crumb">${logo("aws")}AWS<i>·</i>Created<i>·</i><b class="sx-live"></b>Published v1<span class="sx-btn dark">${ic("play")}Run</span></p><h4 class="sx-hi left">S3 Public Access Lockdown</h4><p class="sx-sub">Snapshot a bucket’s policy, block public access, remove the wildcard grant, then check that an anonymous read is refused.</p>
+<dl class="sx-props">${props.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><p class="sx-tags"><span>security</span><span>s3</span></p>
 <p class="sx-sec">Steps</p><p class="sx-sub sm"><b>4</b> of 4 steps built · runs top to bottom</p><p class="sx-prov"><i></i>Provided by the run <code>target</code> · <code>region</code></p>
 <ol class="sx-pbs">${PBSTEPS.map(([t, f, k], i) => `<li><i></i><div><p><small>${i + 1}</small><b>${t}</b><em>Attached</em></p><p>${ic("wrench")}<code>${f}</code><small>${k}</small></p></div></li>`).join("")}</ol>
 ${composer("Ask Escher, or describe a change…")}</div>`;
 const design = `<figure class="sx-fig" data-live="views"><div class="sx-stage">${fit(
   side("design", { playbook: "" }) + `<div class="sx-main sx-dz" data-view="lib"><span class="sx-btn sx-art">${ic("sidebar-simple")}Playbooks</span>${libView}${pbView}</div>`,
-  { label: "Design mode. The library home shows 17 published playbooks, 4 drafts, a 96% average success rate and 4 that need attention. A playbook page shows S3 Lifecycle Policy: Terraform, four steps, 17 of 18 successful runs.", fx: 300 }
+  { label: "Design mode. The library home shows 17 published playbooks, 4 drafts, a 96% average success rate and 4 that need attention. A playbook page shows S3 Public Access Lockdown, the playbook behind the sellers-exports fix: Python, four steps, 34 of 34 successful runs.", fx: 300 }
 )}</div>
 <div class="sx-ctl" role="tablist" aria-label="Design mode view"><button type="button" role="tab" data-t="lib" aria-selected="true">Library</button><button type="button" role="tab" data-t="pb" aria-selected="false">Playbook</button></div>
-<figcaption data-cap><span data-t="lib">The library at a glance, and questions to ask it.</span><span data-t="pb" hidden>A playbook with its steps, runs and blast radius.</span></figcaption></figure>`;
+<figcaption data-cap><span data-t="lib">The library at a glance, and questions to ask it.</span><span data-t="pb" hidden>The playbook behind the sellers-exports fix, with its steps, runs and blast radius.</span></figcaption></figure>`;
 
 // ── Agents, with the break-glass lever
 const AGENTS = [
@@ -188,17 +228,18 @@ ${composer("Ask Escher, or describe a change…")}</div>`,
 <div class="sx-ctl"><button type="button" data-glass aria-pressed="false">Pull break glass</button><span class="sx-ctl-n">Every agent that can act drops to propose-only. Observers stay as they are.</span></div></figure>`;
 
 // ── Generative UI 1: the same question, answered as text and as interface
-const Q = "Our AWS bill jumped 31% this month and finance is asking. What’s going on?";
+const Q = "sellers-exports is public. Can I just lock it down, or will something break?";
 const TEXT = [
-  "Your AWS bill rose about 31% compared with last month. I looked at Cost Explorer grouped by service over the last 90 days and found three main drivers.",
-  "First, a new EKS node group called prod-pool was created 12 days ago in us-east-1. It runs eight m6i.2xlarge instances and adds roughly $4,218 per month. Second, a one-year reserved instance renewal of $11,400 was posted on May 1. This is an annual charge rather than an ongoing increase. Third, data transfer out rose about six times between May 14 and 16, which is most likely an S3 backfill, although I can’t see the job itself.",
-  "If you exclude the one-time charges, the recurring increase is about $4.2k per month. You may want to consider right-sizing the prod-pool node group and setting up cost anomaly alerts so you catch this earlier next time.",
+  "I checked what reads the sellers-exports bucket. I looked at its bucket policy, the CloudFront distributions in the account and 30 days of S3 access logs, and found two things that use it.",
+  "The first is a CloudFront distribution called exports-cdn. Its origin is the bucket’s public URL rather than the S3 endpoint with origin access control, so it fetches objects as an anonymous user. If you turn on Block Public Access, those requests will start returning 403 and seller downloads will stop working. The second is an EC2 job called batch, which writes the nightly export files. It uses its IAM role, so blocking public access shouldn’t affect it. I didn’t see any other readers in the logs, although they only go back 30 days.",
+  "So you can lock it down, but you’d want to move exports-cdn to origin access control first. You might consider doing that, then turning on Block Public Access for the bucket, and possibly checking whether anyone shares direct S3 links.",
 ];
+const TS = "May 30, 2026 · 10:52 PM";
 const CITES = {
-  1: ["ev", "Evidence", "AWS Cost Explorer", "prod-pool node group: $4,218 / mo", [["Scope", "account · us-east-1"], ["First seen", "12 days ago"], ["Type", "EKS · m6i.2xlarge ×8"]], "May 25, 2026 · 9:13 AM"],
-  2: ["ev", "Evidence", "Billing · Savings Plans", "1-yr RI renewal: $11,400, posted May 1", [["Cadence", "annual charge"], ["Next", "May 2027"]], "May 25, 2026 · 9:13 AM"],
-  3: ["in", "Inference", "", "The transfer spike is most likely an S3 backfill", [["Basis", "DataTransfer-Out +6× on 14–16 May"], ["Gap", "no job ID, correlation only"]], "May 25, 2026 · 9:14 AM"],
-  4: ["as", "Assumption", "", "Treating the backfill as one-off, not recurring", [["Why", "no recurring schedule in 90 days"], ["Risk", "if it recurs, ~$300/mo more"]], "May 25, 2026 · 9:14 AM"],
+  1: ["ev", "Evidence", "CloudFront", "exports-cdn origin: the bucket’s public URL", [["Distribution", "E2K4QX9V"], ["Origin access", "none"]], TS],
+  2: ["ev", "Evidence", "CloudTrail", "batch reads and writes with its IAM role", [["Role", "batch-exports"], ["Last call", "today, 02:14"]], TS],
+  3: ["in", "Inference", "", "Nothing else reads the bucket", [["Basis", "2 readers in 30 days of access logs"], ["Gap", "logs only go back 30 days"]], TS],
+  4: ["as", "Assumption", "", "Sellers only get files through exports-cdn", [["Why", "links shared outside AWS can’t be seen"], ["Risk", "a direct S3 link would return 403"]], TS],
 };
 function cite(n) {
   const [k, kl, src, what, kv, ts] = CITES[n];
@@ -207,47 +248,46 @@ function cite(n) {
 const pin = (n) => `<span class="gu-pin" data-pin="${n}" aria-hidden="true">${n}</span>`;
 const UI_WORDS = [];
 const say = (s) => (UI_WORDS.push(s.replace(/<[^>]+>/g, " ")), s);
-const uiPane = `<div class="gu-pane gu-ui" data-pane="ui"><p class="gu-work">${ic("caret-right")}Fetched Cost Explorer, compared with a 3-month baseline · 1.8s</p>
-<p class="gu-lead">${pin(1)}${say("Most of the 31% isn’t real growth. One line costs more every month; the other two are one-offs.")}</p>
-<p class="gu-h">${pin(2)}${say("prod-pool is the only recurring increase")}</p>
-<p>${say("A new EKS node group, <code>prod-pool</code>, adds $4,218 a month.")}${cite(1)}</p>
-<div class="gu-tw">${pin(3)}<div class="gu-tbl"><table><thead><tr><th>${say("Driver")}</th><th>${say("Kind")}</th><th class="r">${say("This month")}</th></tr></thead><tbody>
-<tr><td>${say("prod-pool node group")}</td><td><span class="gu-b red">${say("Recurring")}</span></td><td class="r">${say("$4,218")}</td></tr>
-<tr><td>${say("Reserved-instance renewal")}</td><td><span class="gu-b">${say("Annual")}</span></td><td class="r">${say("$11,400")}</td></tr>
-<tr><td>${say("S3 data transfer")}</td><td><span class="gu-b">${say("One-off")}</span></td><td class="r">${say("6× for 3 days")}</td></tr></tbody></table></div></div>
-<p>${pin(4)}${say("The renewal is an annual charge.")}${cite(2)} ${say("The transfer spike looks like an S3 backfill,")}${cite(3)} ${say("so I’m treating it as a one-off.")}${cite(4)}</p>
-<p class="gu-take">${say("The honest increase is about $4.2k a month. I’d right-size prod-pool first.")}</p>
-<div class="gu-fu">${pin(5)}${["Right-size prod-pool", "Set a cost anomaly alert", "Show transfer by day"].map((t) => `<span>${ic("arrow-right")}${say(t)}</span>`).join("")}</div></div>`;
+const uiPane = `<div class="gu-pane gu-ui" data-pane="ui"><p class="gu-work">${ic("caret-right")}Checked the bucket policy, CloudFront and 30 days of access logs · 2.1s</p>
+<p class="gu-lead">${pin(1)}${say("Yes, but not yet. One of its two readers would break.")}</p>
+<p class="gu-h">${pin(2)}${say("exports-cdn reads it over the public URL")}</p>
+<p>${say("A block would turn every seller download into a 403.")}${cite(1)}</p>
+<div class="gu-tw">${pin(3)}<div class="gu-tbl"><table><thead><tr><th>${say("Reader")}</th><th>${say("Reads through")}</th><th>${say("If you block it")}</th></tr></thead><tbody>
+<tr><td>${say("exports-cdn")}</td><td>${say("Public URL")}</td><td><span class="gu-b red">${say("Breaks")}</span></td></tr>
+<tr><td>${say("batch")}</td><td>${say("IAM role")}</td><td><span class="gu-b">${say("Unaffected")}</span></td></tr></tbody></table></div></div>
+<p>${pin(4)}${say("batch uses its own role.")}${cite(2)} ${say("Nothing else has read the bucket in 30 days,")}${cite(3)} ${say("so I’m assuming sellers only get files through the CDN.")}${cite(4)}</p>
+<p class="gu-take">${say("Give exports-cdn origin access control first, then block public access.")}</p>
+<div class="gu-fu">${pin(5)}${["Plan the fix", "Show the access logs", "Find other public buckets"].map((t) => `<span>${ic("arrow-right")}${say(t)}</span>`).join("")}</div></div>`;
 const textPane = `<div class="gu-pane gu-text" data-pane="text">${TEXT.map((p, i) => `<p>${i === 0 ? pin(2) : ""}${i === 2 ? pin(1) : ""}${p}</p>`).join("")}<p class="gu-end">${pin(3)}<span>End of answer</span></p></div>`;
 const words = (s) => s.split(/\s+/).filter((w) => /[\w$]/.test(w)).length;
 const wText = words(TEXT.join(" "));
 const wUi = words(UI_WORDS.join(" "));
 const NOTES = {
-  text: [["The answer comes last", "The point, a recurring $4.2k, is in the third paragraph."], ["No sources", "Nothing says which figure came from where, or which ones are guesses."], ["Nothing to act on", "The next step is a suggestion you would have to type back."]],
+  text: [["The answer comes last", "The point, that exports-cdn breaks, is in the middle of the second paragraph."], ["No sources", "Nothing says which figure came from where, or which ones are guesses."], ["Nothing to act on", "The next step is a suggestion you would have to type back."]],
   ui: [["The answer comes first", "One or two sentences, then the evidence."], ["The heading names the fact", "Not “Findings” or “Cost”, but the thing you need to know."], ["One component for one point", "A table, because the point is a comparison."], ["Every claim shows its source", "And how sure it is: evidence, inference or assumption."], ["Next steps are buttons", "Two or three specific moves, one click each."]],
 };
 const notes = (m) => `<ol class="gu-notes" data-pane="${m}">${NOTES[m].map(([t, d], i) => `<li data-pin="${i + 1}"><b>${t}</b><span>${d}</span></li>`).join("")}</ol>`;
 const wBefore = words(TEXT[0] + " " + TEXT[1]);
 const SCORE = [["Words before the answer", wBefore, 0], ["Claims with a source", 0, 4], ["Next steps, one click away", 0, 3]];
-const compare = `<figure class="art live gu" data-live="compare" data-mode="text" aria-label="One cost question answered twice. As plain text, the answer comes last and none of its figures has a source. As generative UI, the answer comes first, a table carries the comparison, each claim has a citation, and the next steps are buttons.">
+const compare = `<figure class="art live gu" data-live="compare" data-mode="text" aria-label="One question about the public bucket, answered twice. As plain text, the answer comes last and none of its figures has a source. As generative UI, the answer comes first, a table carries the comparison, each claim has a citation, and the next steps are buttons.">
 <div class="gu-top"><p class="gu-q"><span class="gu-av">SR</span>${Q}</p><div class="seg" role="group" aria-label="Answer as"><button type="button" data-mode="text" aria-pressed="true">Plain text</button><button type="button" data-mode="ui" aria-pressed="false">Generative UI</button></div></div>
 <div class="gu-body"><div class="gu-ans"><span class="gu-from"><img src="media/logo.png" alt="" width="16" height="16">Escher</span><div class="gu-panes">${textPane}${uiPane}</div></div><div class="gu-side">${notes("text")}${notes("ui")}</div></div>
 <div class="gu-score">${SCORE.map(([l, a, b]) => `<div><span>${l}</span><b data-text="${a}" data-ui="${b}">${a}</b><i><em data-k="text">${a}</em> as text · <em data-k="ui">${b}</em> as interface</i></div>`).join("")}</div>
-<p class="gu-note">Both answers use the same tool results, from the prototype’s cost story. The plain one is how a text-only assistant would put them.</p></figure>`;
+<p class="gu-note">Both answers use the same tool results, from the prototype’s S3 story. The plain one is how a text-only assistant would put them.</p></figure>`;
 
 // ── Generative UI 2: built while it streams
 const LANG = [
-  ["root", 'root = Stack([lead, head, drivers, take, next])'],
-  ["lead", 'lead = TextContent("Most of the 31% isn’t real growth.")'],
-  ["head", 'head = TextContent("## prod-pool is the only recurring increase")'],
-  ["drivers", 'drivers = Table([driver, kind, amount])'],
-  ["driver", 'driver = Col("Driver", ["prod-pool", "RI renewal", "S3 transfer"])'],
-  ["kind", 'kind = Col("Kind", ["Recurring", "Annual", "One-off"])'],
-  ["amount", 'amount = Col("This month", ["$4,218", "$11,400", "6× for 3 days"])'],
-  ["take", 'take = TextContent("The honest increase is about $4.2k a month.")'],
+  ["root", 'root = Stack([lead, head, readers, take, next])'],
+  ["lead", 'lead = TextContent("Yes, but not yet. One of its two readers would break.")'],
+  ["head", 'head = TextContent("## exports-cdn reads it over the public URL")'],
+  ["readers", 'readers = Table([reader, via, effect])'],
+  ["reader", 'reader = Col("Reader", ["exports-cdn", "batch"])'],
+  ["via", 'via = Col("Reads through", ["Public URL", "IAM role"])'],
+  ["effect", 'effect = Col("If you block it", ["Breaks", "Unaffected"])'],
+  ["take", 'take = TextContent("Give exports-cdn origin access control first.")'],
   ["next", 'next = FollowUpBlock([f1, f2])'],
-  ["f1", 'f1 = FollowUpItem("Right-size prod-pool")'],
-  ["f2", 'f2 = FollowUpItem("Set a cost anomaly alert")'],
+  ["f1", 'f1 = FollowUpItem("Plan the fix")'],
+  ["f2", 'f2 = FollowUpItem("Show the access logs")'],
 ];
 function langHtml(s) {
   const m = s.match(/^(\w+) = (.*)$/);
@@ -263,11 +303,11 @@ const col = (k, head, cells) => `<div class="st-col" data-k="${k}"><span class="
 const stream = `<figure class="art live st" data-live="stream2" aria-label="OpenUI Lang streams in on the left. The first line names the five parts of the answer, so its layout exists before any part is written. Each part fills in on the right the moment its line parses.">
 <div class="st-grid"><div class="st-code"><p class="st-lab"><span class="st-dot"></span>OpenUI Lang · streaming</p><ol class="st-lines">${LANG.map(([k, s]) => `<li data-k="${k}" style="--n:${s.length}"><code>${langHtml(s)}</code></li>`).join("")}</ol></div>
 <div class="st-out"><p class="st-lab"><span data-c="done">0</span> of ${LANG.length} statements · <span data-c="wait">0</span> waiting</p><div class="st-root" data-k="root"><span class="st-wait">root</span>
-${slot("lead", '<p class="gu-lead">Most of the 31% isn’t real growth.</p>')}
-${slot("head", '<p class="gu-h">prod-pool is the only recurring increase</p>')}
-<div class="st-slot st-table" data-k="drivers"><span class="st-wait">drivers</span><div class="st-fill st-cols">${col("driver", "Driver", ["prod-pool", "RI renewal", "S3 transfer"])}${col("kind", "Kind", ['<i class="gu-b red">Recurring</i>', '<i class="gu-b">Annual</i>', '<i class="gu-b">One-off</i>'])}${col("amount", "This month", ["$4,218", "$11,400", "6× for 3 days"])}</div></div>
-${slot("take", '<p class="gu-take">The honest increase is about $4.2k a month.</p>')}
-<div class="st-slot st-next" data-k="next"><span class="st-wait">next</span><div class="st-fill gu-fu">${slot("f1", `<span>${ic("arrow-right")}Right-size prod-pool</span>`, "chip")}${slot("f2", `<span>${ic("arrow-right")}Set a cost anomaly alert</span>`, "chip")}</div></div></div></div></div>
+${slot("lead", '<p class="gu-lead">Yes, but not yet. One of its two readers would break.</p>')}
+${slot("head", '<p class="gu-h">exports-cdn reads it over the public URL</p>')}
+<div class="st-slot st-table" data-k="readers"><span class="st-wait">readers</span><div class="st-fill st-cols">${col("reader", "Reader", ["exports-cdn", "batch"])}${col("via", "Reads through", ["Public URL", "IAM role"])}${col("effect", "If you block it", ['<i class="gu-b red">Breaks</i>', '<i class="gu-b">Unaffected</i>'])}</div></div>
+${slot("take", '<p class="gu-take">Give exports-cdn origin access control first.</p>')}
+<div class="st-slot st-next" data-k="next"><span class="st-wait">next</span><div class="st-fill gu-fu">${slot("f1", `<span>${ic("arrow-right")}Plan the fix</span>`, "chip")}${slot("f2", `<span>${ic("arrow-right")}Show the access logs</span>`, "chip")}</div></div></div></div></div>
 <button class="replay" type="button">${ic("arrow-counter-clockwise")}Replay</button></figure>`;
 
 // ── Generative UI 4: citations, and who writes a findings card
@@ -299,7 +339,7 @@ const logos = (list, x, y, h = 20, gap = 8) => { let out = "", cx = x; for (cons
 const arch = `<div class="diagram"><svg viewBox="0 0 880 380" role="img" aria-label="The browser's chat controller calls three API routes: chat goes to the models, estate tools go to Postgres with pgvector, and the AWS CLI route goes to the user's AWS accounts. The gen-UI renderer and the Repository sit beside the controller in the browser.">
 <text class="d-s" x="0" y="16">Browser</text>${logos(["react", "vite"], 272, 2, 16, 6)}<text class="d-s" x="310" y="16">API</text>${logos(["vercel"], 582, 2, 14)}<text class="d-s" x="620" y="16">Services</text>
 <rect class="d-group" x="-12" y="30" width="284" height="340" rx="16"/><rect class="d-group" x="298" y="30" width="284" height="340" rx="16"/><rect class="d-group" x="608" y="30" width="284" height="340" rx="16"/>
-${node(0, 46, 260, 76, "Chat controller", "Prompt, tools, up to 3 rounds", true)}${node(0, 158, 260, 76, "Gen-UI renderer", "OpenUI Lang to components")}${node(0, 270, 260, 76, "Repository", "Versioned stores, migrations")}
+${node(0, 46, 260, 76, "Chat controller", "Prompt, tools, up to 3 rounds", true)}${node(0, 158, 260, 76, "Gen-UI renderer", "Model output to components")}${node(0, 270, 260, 76, "Repository", "Versioned stores, migrations")}
 ${node(310, 46, 260, 76, "/api/chat", "Prompt cache, retry, failover")}${node(310, 158, 260, 76, "Estate tools", "Query, graph, semantic search")}${node(310, 270, 260, 76, "AWS CLI", "Read-only, allowlisted")}
 ${node(620, 46, 260, 76, "Claude, OpenRouter", "Model allowlist")}${logos(["claude", "openrouter"], 862, 60)}${node(620, 158, 260, 76, "Postgres + pgvector", "Estate, findings, embeddings")}${logos(["postgresql"], 862, 172)}${node(620, 270, 260, 76, "AWS accounts", "Every type, every region")}${logos(["aws"], 862, 286, 18)}
 <path class="d-line" d="M260 84H310M570 84H620M570 196H620M570 308H620"/><path class="d-line" d="M285 84V308M285 196H310M285 308H310"/><path class="d-line" d="M130 122V158M130 234V270"/></svg></div>`;
@@ -321,7 +361,7 @@ const tokensPipe = `<div class="tp" aria-label="One token file builds CSS variab
 // Styles in turn.css, behaviour in turn.js. Tool names, the 3-round cap, the 14-tool Ask catalog,
 // open_report as a captured control tool and the report's own scan_findings run are from the
 // prototype (hooks/use-chat-controller.ts, genui/tool-schemas.ts, genui/report-findings.ts).
-const TQ = "Are any of our S3 buckets actually public right now?";
+const TQ = "Are any of our S3 buckets public?";
 // Inline citation pills: {3} is evidence, {3i} an inference.
 const tci = (n, k = "e") => `<i class="tj-ci ${k}">${n}</i>`;
 // Text that streams in word by word. **x** is bold, {n} a citation stuck to the word before it.
@@ -369,7 +409,7 @@ const report = `<div class="tj-rep" data-k="rep"><div class="tj-repi"><em class=
 <p class="sx-sec">Findings</p><div class="sx-fc tj-fc tj-slot" data-k="fc"><p class="sx-fc-h tj-m" data-k="fch"><i class="sx-cb"></i><span>1 finding · 1 critical internet exposure</span><em>model</em></p>
 <div class="sx-fr tj-t" data-k="frow"><i class="sx-cb"></i><span><b>S3 bucket allows public read</b><small>Affects sellers-exports</small></span><em class="sx-sev crit">Critical</em><span class="sx-btn tj-save">${ic("bookmark-simple")}Save</span><span class="sx-saved tj-saved">${ic("check")}Saved</span><em class="tj-tag">scan_findings</em></div>
 <p class="tj-note tj-m" data-k="fnote"><span>Public access block disabled leaves bucket contents open to anonymous read until re-enabled.</span><em>model</em></p></div></div></div>`;
-const finding = `<div class="tj-fnd" data-k="fnd"><em class="sx-id">#ufnd_xysj</em><h5>S3 bucket allows public read</h5><p class="sx-desc">With the public-access block off, anyone on the internet can read every object in sellers-exports.</p>
+const finding = `<div class="tj-fnd" data-k="fnd"><em class="sx-id">#F-1</em><h5>1 S3 bucket with the public-access block disabled</h5><p class="sx-desc">With the public-access block off, anyone on the internet can read every object in sellers-exports.</p>
 <p class="sx-sec">Evidence <span>${ic("arrow-up-right")}Open all</span></p><div class="sx-ev">${["Bucket policy", "Public access block", "CloudFront origin"].map((t) => `<span>${logo("aws")}${t}${ic("arrow-up-right", "dim")}</span>`).join("")}</div>
 <p class="sx-sec">Details ${ic("caret-down")}</p><dl class="sx-dl">${tdetails.map(([i, k, v]) => `<div><dt>${ic(i)}${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div>`;
 const tscreen = fit(
@@ -426,11 +466,11 @@ const JSONL = ['{', '  "fingerprint": "s3-public-read:sellers-exports",', '  "ru
 const jsonHtml = (l) => esc(l).replace(/(&quot;[a-zA-Z]+&quot;)(:)/, '<span class="l-r">$1</span>$2').replace(/: (&quot;.*?&quot;)/, ': <span class="l-s">$1</span>').replace(/: (\d+)/, ': <span class="l-c">$1</span>');
 const pRec = `<div class="tj-dp tj-rec" data-p="4"><div class="tj-json"><p class="tj-dh"><code>scan_findings</code><span>run by the app, no model call</span></p><ol>${JSONL.map((l, i) => `<li data-k="j${i}"><code>${jsonHtml(l)}</code></li>`).join("")}</ol></div>
 <div class="tj-whos"><p class="tj-who" data-k="wh1"><i class="t"></i><span><b>Rows</b>From the scan. The model can’t type a severity, a resource or a count.</span></p><p class="tj-who" data-k="wh2"><i class="m"></i><span><b>Headline and notes</b>From the model, keyed to each row’s fingerprint.</span></p>
-<p class="tj-log" data-k="log">${ic("check")}<span>Saved to the findings store</span><code>ufnd_xysj</code></p></div></div>`;
+<p class="tj-log" data-k="log">${ic("check")}<span>Saved to the findings store</span><code>F-1</code></p></div></div>`;
 const STEPS_T = [
   ["Compose", "The browser builds the prompt and the list of tools the model may call.", "Request"],
   ["Gather", "The model queries the estate, searches it and runs read-only AWS commands, up to three rounds.", "Tool loop"],
-  ["Answer", "The reply streams back as OpenUI Lang and renders as cards, tables and charts.", "Stream"],
+  ["Answer", "The reply streams back as short statements and renders as cards, tables and charts.", "Stream"],
   ["Second pass", "A report or plan opens as its own pass, so the write-up only uses facts already found.", "Pass 2"],
   ["Record", "Findings are created from tool results, never from the model’s prose.", "Record"],
 ];
@@ -452,7 +492,7 @@ const rwork = (k, label, calls, meta) => `<div class="tj-work" data-k="${k}"><p 
 const ctl = (k, t, a, cap = "captured, not run") => `<div class="tj-card ctl" data-k="${k}"><span class="tj-ico">${ic("flow-arrow")}</span><p class="tj-c1"><code>${t}</code><span>${esc(a)}</span></p><em class="tj-cap">${cap}</em></div>`;
 const OPTS = [
   ["o1", "Make it private behind the CDN", "Block public access and let exports-cdn read through origin access control.", [["2 resources", ""], ["Low risk", "ok"], ["Reversible", ""], ["Playbook · 34 runs", ""]], true],
-  ["o2", "Block public access for the account", "Closes every bucket in prod, including two that serve public assets.", [["41 resources", "bad"], ["High risk", "bad"], ["Reversible", ""]]],
+  ["o2", "Block public access for the account", "Closes all 41 buckets in prod, and exports-cdn stops serving.", [["41 resources", "bad"], ["High risk", "bad"], ["Reversible", ""]]],
   ["o3", "Delete the bucket", "Removes the exports and breaks exports-cdn and batch.", [["3 resources", "bad"], ["Can’t undo", "bad"]]],
 ];
 const QS = [
@@ -490,10 +530,10 @@ ${rwork("w4", "Thinking", ctl("x5", "create_changeset", 'plan: "P-1"'), "")}
 
 // Canvas: the finding, then the plan, the change set and the run.
 const R_STEPS = [
-  ["Snapshot the policy and ACL", "playbook", "1.1s"],
+  ["Snapshot the bucket policy", "playbook", "1.1s"],
   ["Create origin access control", "new", "3.2s"],
   ["Let exports-cdn read the bucket", "new", "1.3s"],
-  ["Turn on the public access block", "playbook", "2.7s", true],
+  ["Turn on Block Public Access", "playbook", "2.7s", true],
   ["Remove the wildcard grant", "playbook", "1.4s"],
 ];
 const PARAMS = [["bucket", "sellers-exports"], ["distribution", "exports-cdn · E2K4QX9V"], ["region", "us-east-1"], ["profile", "prod"], ["snapshot", "s3://escher-artifacts/P-1/"], ["notify", "#seller-platform"]];
@@ -512,11 +552,11 @@ const VERIFY = [
   ["v3", "exports-cdn", "200 OK through CloudFront", "curl -I exports-cdn/latest.csv"],
   ["v4", "Posture", "0 public buckets in prod", "analyze_posture type: s3"],
 ];
-const fndView = `<div class="tx-view tx-fnd" data-v="fnd"><div class="tx-vi"><p class="tx-fbar"><em class="sx-id">#ufnd_xysj</em><span class="sx-sp"></span><span class="sx-btn tx-askb">${ic("chat-circle")}Ask</span><span class="sx-btn">${ic("wrench")}Resolve</span></p><h5>S3 bucket allows public read</h5><p class="sx-desc">With the public-access block off, anyone on the internet can read every object in sellers-exports.</p>
+const fndView = `<div class="tx-view tx-fnd" data-v="fnd"><div class="tx-vi"><p class="tx-fbar"><em class="sx-id">#F-1</em><span class="sx-sp"></span><span class="sx-btn tx-askb">${ic("chat-circle")}Ask</span><span class="sx-btn">${ic("wrench")}Resolve</span></p><h5>1 S3 bucket with the public-access block disabled</h5><p class="sx-desc">With the public-access block off, anyone on the internet can read every object in sellers-exports.</p>
 <p class="sx-sec">Evidence</p><div class="sx-ev">${["Bucket policy", "Public access block", "CloudFront origin"].map((t) => `<span>${logo("aws")}${t}${ic("arrow-up-right", "dim")}</span>`).join("")}</div>
 <p class="sx-sec">Details</p><dl class="sx-dl tx-dl"><div><dt>${ic("circle-dashed")}Status</dt><dd><span class="sx-pill tx-st"><span>Open</span><span>${ic("check")}Resolved</span></span></dd></div>${[["shield", "Severity", '<span class="sx-pill crit">↑ Critical</span>'], ["cube", "Resource", "sellers-exports"], ["globe", "Region", "us-east-1"], ["tag", "Rule", "<code>s3-public-read</code>"], ["tree-structure", "Source", "Public S3 buckets"]].map(([i, k, v]) => `<div><dt>${ic(i)}${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
 <p class="tx-resv" data-k="resv">${ic("check")}<span>Resolved by run E-1 · 4 checks attached as evidence</span></p></div></div>`;
-const planV = `<div class="tx-view tx-plan" data-v="plan"><div class="tx-vi"><em class="sx-id">#P-1</em><h5>Make sellers-exports private behind exports-cdn</h5><p class="sx-desc">From the S3 block public access playbook (34 runs, no failures), plus two new steps for origin access control.</p>
+const planV = `<div class="tx-view tx-plan" data-v="plan"><div class="tx-vi"><em class="sx-id">#P-1</em><h5>Make sellers-exports private behind exports-cdn</h5><p class="sx-desc">From the S3 Public Access Lockdown playbook (34 runs, no failures), plus two new steps for origin access control.</p>
 <div class="tx-ps" data-k="ps"><p class="sx-sec">Steps <span>runs top to bottom</span></p><ol class="tx-psteps">${R_STEPS.map(([t, src, , ask], i) => `<li data-k="ps${i}"><span>${i + 1}</span><b>${t}</b>${ask ? `<em class="tx-askq">${ic("hand-pointing")}asks first</em>` : ""}<em class="tx-src ${src}">${src}</em></li>`).join("")}</ol></div>
 <div class="tx-pp" data-k="pp"><p class="sx-sec">Parameters</p><dl class="tx-params">${PARAMS.map(([k, v], i) => `<div data-k="pp${i}"><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
 <div class="tx-pb" data-k="pb"><p class="sx-sec">Blast radius</p><div class="tx-imp"><div><small>Resources</small><b>2</b></div><div><small>Risk</small><b class="ok">Low</b></div><div><small>Rollback</small><b>Step 1 snapshot</b></div></div>
@@ -540,7 +580,7 @@ const rscreen = fit(
 );
 
 // Underneath, one panel per step.
-const pAsk = `<div class="tj-dp tx-pask" data-p="0"><p class="tj-empty" data-k="r-empty">Nothing sent yet</p><div><p class="tj-dh">Sent with the question</p>${kv("r-0", "finding", "ufnd_xysj")}${kv("r-1", "rule", "s3-public-read")}${kv("r-2", "resource", "sellers-exports")}${kv("r-3", "evidence", "3 items")}${kv("r-4", "scope", "prod", "<em>frozen for the session</em>")}</div>
+const pAsk = `<div class="tj-dp tx-pask" data-p="0"><p class="tj-empty" data-k="r-empty">Nothing sent yet</p><div><p class="tj-dh">Sent with the question</p>${kv("r-0", "finding", "F-1")}${kv("r-1", "rule", "s3-public-read")}${kv("r-2", "resource", "sellers-exports")}${kv("r-3", "evidence", "3 items")}${kv("r-4", "scope", "prod", "<em>frozen for the session</em>")}</div>
 <div><p class="tj-dh" data-k="r-gh">Estate graph</p>${[["exports-cdn", "public URL"], ["batch", "IAM role batch-runner"]].map(([a, how], i) => `<p class="tx-edge" data-k="r-e${i}"><code>${a}</code><i></i><span>reads</span><i></i><code>sellers-exports</code><em>${how}</em></p>`).join("")}<p class="tj-dn" data-k="r-n">Asking from a finding sends the record with the question, so the answer starts from it.</p></div></div>`;
 const pOpts = `<div class="tj-dp tx-popt" data-p="1"><table class="tx-tbl"><thead><tr><th>Option</th><th>Resources</th><th>Undo</th><th>Track record</th></tr></thead><tbody>${[["Private behind the CDN", "2", "yes", "playbook · 34 runs, 0 failed"], ["Account-wide block", "41", "yes", "none"], ["Delete the bucket", "3", "no", "none"]].map((r, i) => `<tr data-k="t-${i}">${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="tj-dn" data-k="t-n">Blast radius is a walk of the estate graph, not a guess by the model. The model writes the options; the numbers come from the tool.</p></div>`;
 const pQs = `<div class="tj-dp tx-pqs" data-p="2"><div><p class="tj-dh"><code>ask_user</code><span>the turn waits for answers</span></p>${QS.map(([k, q, o], i) => `<p class="tx-qrow" data-k="a-${i}"><code>${["cdn", "when", "notify"][i]}</code><span>${q}</span><em data-k="a-${i}a">${esc(o[0].split(" · ")[0].replace(" on Slack", ""))}</em></p>`).join("")}</div>
@@ -553,7 +593,7 @@ const pCs = `<div class="tj-dp tx-pcs" data-p="4"><div>${R_FILES.map(([f, a, d, 
 const RLOG = [["10:42:03", "run E-1 approved by Sam Rivera"], ["10:42:03", "step 1  snapshot → s3://escher-artifacts/P-1/before.json"], ["10:42:04", "step 2  create-origin-access-control → oac-7f3a"], ["10:42:07", "step 3  put-bucket-policy, +1 statement"], ["10:42:08", "step 4  waiting for confirmation"], ["10:42:11", "step 4  confirmed by Sam Rivera · put-public-access-block"], ["10:42:14", "step 5  put-bucket-policy, −1 statement"]];
 const pRun = `<div class="tj-dp tx-prun" data-p="5"><ol class="tx-log">${RLOG.map(([ts, l], i) => `<li data-k="g-${i}"><span>${ts}</span><code>${esc(l)}</code></li>`).join("")}</ol><p class="tj-dn" data-k="g-n">The model has no path to the write endpoint. Each step is its own request, sent after a person approves it.</p></div>`;
 const pVer = `<div class="tj-dp tx-pver" data-p="6"><table class="tx-tbl"><thead><tr><th>Check</th><th>Before</th><th>After</th></tr></thead><tbody>${[["Access block flags on", "0 of 4", "4 of 4"], ["Anonymous GET", "200", "403"], ["exports-cdn GET", "200", "200"], ["Public buckets in prod", "1", "0"]].map(([c, a, z], i) => `<tr data-k="v-${i}"><td>${c}</td><td>${a}</td><td class="ok">${z}</td></tr>`).join("")}</tbody></table>
-<div class="tx-vlog"><p class="tj-log" data-k="v-r">${ic("check")}<span>ufnd_xysj resolved, 4 reads attached</span><code>E-1</code></p><p class="tx-sl" data-k="v-s">${logo("slack")}<span>Posted to #seller-platform</span></p><p class="tj-dn" data-k="v-n">Verification runs its own reads. It doesn’t trust a step’s exit code.</p></div></div>`;
+<div class="tx-vlog"><p class="tj-log" data-k="v-r">${ic("check")}<span>F-1 resolved, 4 reads attached</span><code>E-1</code></p><p class="tx-sl" data-k="v-s">${logo("slack")}<span>Posted to #seller-platform</span></p><p class="tj-dn" data-k="v-n">Verification runs its own reads. It doesn’t trust a step’s exit code.</p></div></div>`;
 const RUN_T = [
   ["Ask", "Open a finding and ask about it.", "Context"],
   ["Options", "Escher lays out ways to fix it. You pick one.", "Blast radius"],

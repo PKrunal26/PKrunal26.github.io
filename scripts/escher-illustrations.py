@@ -272,7 +272,7 @@ chips = ''.join(f'<button type="button" data-i="{i}" aria-pressed="{"true" if i 
 ILL['eval'] = f"""<figure class="art live gv" data-live="graders" aria-label="One answer checked by six graders. Choose a mistake to put into the answer and see which grader catches it.">
 <div class="gv-chips" role="group" aria-label="Mistake">{chips}</div>
 <div class="gv-body"><div class="gv-turn"><p class="gv-h">Tool results</p><pre class="gv-tool">{code_html(s0['tool'], [])}</pre>
-<p class="gv-h">Answer, in OpenUI Lang</p><pre class="gv-code">{code_html(s0['code'], s0['bad'])}</pre></div>
+<p class="gv-h">Answer, as the model wrote it</p><pre class="gv-code">{code_html(s0['code'], s0['bad'])}</pre></div>
 <div class="gv-side"><ol class="gv-list">{gr_rows(s0['fail'])}</ol>
 <p class="gv-msg"><code>{esc(s0['msg'])}</code></p><p class="gv-why">{esc(s0['why'])}</p></div></div>
 <script type="application/json" class="gv-data">{scen_json}</script></figure>"""

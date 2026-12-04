@@ -16,6 +16,27 @@
     $$('.cs .art:not(.live), .cs .ico').forEach(function (el) { ro.observe(el); });
   }
 
+  // Engineering notes: open all or close all, and open a note when a link points at it.
+  var notes = $$('.cs section.note > details'), allBtn = document.querySelector('.notes-all');
+  function syncAll() { if (allBtn) allBtn.setAttribute('aria-pressed', notes.every(function (d) { return d.open; }) ? 'true' : 'false'); }
+  notes.forEach(function (d) { d.addEventListener('toggle', syncAll); });
+  if (allBtn) allBtn.addEventListener('click', function () {
+    var open = allBtn.getAttribute('aria-pressed') !== 'true';
+    notes.forEach(function (d) { d.open = open; });
+    syncAll();
+  });
+  function openFor(hash) {
+    var t = hash && hash.length > 1 && document.getElementById(hash.slice(1));
+    var d = t && t.classList.contains('note') && t.querySelector(':scope > details');
+    if (d && !d.open) d.open = true;
+  }
+  addEventListener('hashchange', function () { openFor(location.hash); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) openFor(a.getAttribute('href'));
+  });
+  openFor(location.hash);
+
   // Sidebar: mark the section that holds the reading line (a third of the way down).
   var links = $$('.toc a');
   var byId = {};
@@ -26,6 +47,12 @@
     if (id === current) return;
     current = id;
     links.forEach(function (a) { a.setAttribute('aria-current', a === byId[id] ? 'true' : 'false'); });
+    // Keep the current link inside the rail when the rail scrolls.
+    var on = byId[id], rail = on && on.closest('.toc');
+    if (rail && rail.scrollHeight > rail.clientHeight) {
+      var r = on.getBoundingClientRect(), b = rail.getBoundingClientRect();
+      if (r.top < b.top + 24 || r.bottom > b.bottom - 24) rail.scrollTop += r.top - b.top - b.height / 2;
+    }
   }
   function spy() {
     var line = innerHeight * 0.33, id = sections.length ? sections[0].id : null;

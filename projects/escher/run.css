@@ -85,7 +85,7 @@
 .cs .tx-q.on:not(.done){display:flex;animation:tj-in .35s ease both}
 .cs .tx-q>p{font-size:13.5px;font-weight:500;padding:2px 4px 4px}
 .cs .tx-qo{display:flex;align-items:center;gap:10px;height:34px;padding:0 8px;border-radius:9px;border:1px solid var(--x-line);font-size:12.5px;transition:background-color .2s ease,border-color .2s ease,transform .15s ease}
-.cs .tx-qo kbd{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--x-chip);font:500 10.5px/1 'Geist Mono',ui-monospace,monospace;color:var(--x-ink2)}
+.cs .tx-qo kbd{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--x-chip);font:500 10.5px/1 'Geist',Arial,sans-serif;color:var(--x-ink2)}
 .cs .tx-qo kbd .si{font-size:11px}
 .cs .tx-qo.other{border-style:dashed;color:var(--x-ink3)}
 .cs .tx-qo.press{transform:scale(.985);background:var(--x-sel)}
@@ -153,8 +153,8 @@
 .cs .tx-params div{display:flex;flex-direction:column;padding:7px 12px;border-bottom:1px solid var(--x-line2)}
 .cs .tx-params div:nth-child(odd){border-right:1px solid var(--x-line2)}
 .cs .tx-params div:nth-last-child(-n+2){border-bottom:0}
-.cs .tx-params dt{font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;color:var(--x-ink3)}
-.cs .tx-params dd{font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs .tx-params dt{font-family:'Geist',Arial,sans-serif;font-size:10px;color:var(--x-ink3)}
+.cs .tx-params dd{font-family:'Geist',Arial,sans-serif;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cs .tx-imp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .cs .tx-imp div{display:flex;flex-direction:column;padding:8px 11px;border:1px solid var(--x-line);border-radius:10px}
 .cs .tx-imp small{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--x-ink3)}
@@ -195,7 +195,7 @@
 .cs .tx-pbk .si{font-size:11px;color:var(--x-ink3)}
 .cs .tx-srcp{padding:0 0 8px;background:var(--x-code);min-width:0}
 .cs .tx-srch{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-bottom:1px solid var(--x-line);font-size:11.5px;background:var(--x-card)}
-.cs .tx-srch b{font-weight:500;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px}
+.cs .tx-srch b{font-weight:500;font-family:'Geist',Arial,sans-serif;font-size:11px}
 .cs .tx-srch em{margin-left:auto;font-style:normal;font-size:10px;padding:1px 7px;border-radius:999px;border:1px solid var(--x-line);color:var(--x-ink2)}
 .cs .tx-code{display:none;padding-top:6px}
 .cs .tx-code.sel{display:block;animation:sx-in .35s ease both}
@@ -234,7 +234,7 @@
 .cs .tx-v.on{display:flex;animation:tj-in .35s ease both}
 .cs .tx-v>span{flex:1;display:flex;flex-direction:column;line-height:1.35;min-width:0}
 .cs .tx-v b{font-size:12.5px;font-weight:500}
-.cs .tx-v small{font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;color:var(--x-ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs .tx-v small{font-family:'Geist',Arial,sans-serif;font-size:10px;color:var(--x-ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cs .tx-v em{font-style:normal;font-size:11.5px;font-weight:500;color:var(--x-ok);opacity:0;transition:opacity .3s ease;white-space:nowrap}
 .cs .tx-v.done em{opacity:1}
 .cs .tx-vs{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;flex:none}
@@ -270,7 +270,7 @@
 .cs .tx-frow code{color:var(--d-ink)}
 .cs .tx-frow span{margin-left:auto;font-size:11px;color:var(--d-ink3)}
 .cs .tx-frow span.new{color:#9cc3ff}
-.cs .tx-log{list-style:none;margin:0;padding:0;font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;line-height:1.85}
+.cs .tx-log{list-style:none;margin:0;padding:0;font-family:'Geist',Arial,sans-serif;font-size:11.5px;line-height:1.85}
 .cs .tx-log li{display:flex;gap:14px;white-space:nowrap}
 .cs .tx-log span{color:var(--d-ink3)}
 .cs .tx-log code{color:var(--d-ink);overflow:hidden;text-overflow:ellipsis}

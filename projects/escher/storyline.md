@@ -13,6 +13,14 @@ The page stays behind the password gate. Leave out customer names, design-partne
 > - Fig 3 was redrawn as the Outcome figure: one React frontend feeding the browser prototype (demos) and the Tauri app (product), using a real screen.
 > - The hero facts gained an Outcome line. The hero pin is 45vh per step (was 80vh).
 > - The figure generators skip markers that are no longer on the page.
+>
+> **Round 4 (2026-12-03).** One incident runs through the page: sellers-exports, read by exports-cdn (public URL) and batch (IAM role). The hero, Ask, Generative UI (compare, streaming, citations), Plan and execute and Design mode all use it. The main story ends with How we worked and Outcome; the six system-design sections follow as collapsible Engineering notes. Figures use flat fills and soft shadows instead of dithering. Phones scroll product screens sideways.
+>
+> **Round 5 (2026-12-03), Perry W structure.** Each chapter now has a small label and a sentence headline, two-column text (subheading left, story right), numbered figures with a type tag (1.0 … 8.0), and a Highlights block under the hero. Decisions are side-by-side options with pros and cons (4.1, the three fixes for sellers-exports). Copy is first person, told as "first try, what broke, what changed". This replaces the plain-noun-heading rule at the top of this file. Built with a one-off script; the generator markers are unchanged.
+>
+> **Round 6 (2026-12-03).** Added: painted backgrounds (`media/bg-*.webp`, painted in code) behind screens, highlights, the finding anatomy, the report and the end card; four picture highlights; Fig 1.0, $723B with the ~$210B (29%) wasted slice and the twelve tabs where the answers live; Fig 2.2, anatomy of a finding; Fig 3.0, a generated report with metric cards, a callout, charts in three tabs and its OpenUI Lang source (data from the prototype's report showcase, `apps/prototype/src/genui/showcase.ts`, metric made consistent with the trend); a Looking back chapter with the three lessons and an end card. Removed the label dots. Spacing follows one scale (`--sp-1` to `--sp-12`). Swatch tiles were renamed `.swt` (the site bar owns `.sw`). Behaviour in `r6.js`.
+>
+> **Round 7 (2026-12-03).** Backgrounds are now public-domain paintings from the Art Institute of Chicago (`media/paint-*.jpg`, credited at the end of Looking back); the code-painted ones are gone. Frames are 5px. No monospace anywhere on the page, generators included. Generative UI is four figures: 3.0, one answer in three views (rendered, text only, source); 3.1, a new ten-component bento; 3.2, Every bar at 1; 3.3, citations. The old compare and stream figures are cut. The copy says Escher moved from OpenUI Lang to its own renderer; the source view uses the statement form until a real sample of the new format replaces it. Architecture and Data model are now main chapters; Execution, Models and tokens, Evaluation and Desktop app stay as notes. Role line says Design engineer.
 
 ---
 
@@ -110,3 +118,37 @@ Tessell uses the prototype to demo Escher to potential customers and investors. 
 - **A faster pace.** Ideas go from sketch to something people can click in days, not weeks.
 
 Note: leave the layoffs off the page. "I now own the app's frontend" says the same thing without the backstory.
+
+## Round 9 (2026-12-04)
+- Scroll hero removed (hero.css/hero.js no longer linked; escher-hero.mjs skips the page when markers are absent).
+- Highlights rebuilt: one painted stage, eight screens in a carousel (scan, ask, look up, answer, plan, approve, confirm, automate), a server/laptop/AWS route that lights per step.
+- Context: $723B said once (in the waste figure); stat tiles and list get icons; the isometric "Fig 1" bench removed; figures renumbered.
+- Copy pass: instruction-style captions and formula headlines rewritten. Chapter labels get icons.
+
+## Round 10 (2026-12-04)
+- Black reserved for buttons; secondary blue for states. Autoplay no longer pauses on hover or under reduced motion. Ask screen is a real composer that types; Plan screen is a four-step plan with blast radius.
+- Sources linked: Gartner $723B, Flexera 2026 29% (IaaS/PaaS only), Flexera 2025 84%, Uptime 2022. Waste bar corrected to ~$122B.
+
+## Round 11 (2026-12-04)
+- Tool tiles get icons; tile copy restored. Answer screen: 41-bucket strip graph + mind map (vertical on phones). Gen UI line chart fixed (class collision qp-line), redrawn with area and $35–50K range. Report chart and tabs moved to secondary blue.
+
+## Round 12–13 (2026-12-04)
+- Tool tiles use real logos (AWS Architecture Icons, Terraform, Confluence, PagerDuty, Slack, Jira); Runbook wiki shown as Confluence. Credits updated.
+- Scan screen: estate graph with six AWS service tiles around the prod account, resource chips filling in (S3 = 41), links drawing in, graph growing; S3 counter climbs.
+
+## Round 14–15 (2026-12-04)
+- Carousel slides crisp (no will-change on the track); scan graph bigger; the three kv rows under it removed.
+- Fig 2.0 is now a conversation: Sam asks "Is anything in prod open to the internet right now?" and Escher answers with a report card: KPI tiles (1 of 41 public, 2 findings, 1 internet path), a private/public donut, a how-it-is-reached diagram with AWS logos, a critical callout with sources, follow-up chips. Demo data only.
+- Round 16: report card rebuilt after "amateurish" feedback. One surface with hairline dividers (no boxes in boxes), a one-line written answer above it, a 41-square bucket grid, a severity bar, a node path with real AWS logos and a flowing dashed public edge, a finding row with evidence chips and a black Plan the fix button. Also fixed the architecture diagrams, which a round 15 rename had broken (pnode → node).
+- Round 17: fig 2.0 redesigned by a fresh agent from a blank page. Narrow chat (answer + report reference) and the report in the canvas: exposure map, a CloudTrail timeline (public since May 12 via the data-eng role, found May 30 at 4:21 PM), a plain-language fix diff, and a batch keeps access note. New demo facts: May 12 dates, data-eng role, origin access control fix.
+- Round 18: trimmed from ~5,800 to ~3,000 readable words with a ?trim overlay (now kept at scripts/escher-trim-mode.js; re-add a loader to use it). Removed Design system, Outcome and all four engineering notes; cut subsections and blocks the owner picked; orphan captions and icon-only shells removed; figures renumbered.
+
+## Round 19 · One S3 script
+
+Every telling of the sellers-exports story now uses the same facts:
+- Question: "Are any of our S3 buckets public?" (hero, 2.0, 4.0, One turn)
+- Estate: prod, 41 buckets, 3 accounts (prod, staging, dev); public since May 12, found May 30 4:21 PM
+- Readers: exports-cdn (public URL), batch (IAM role)
+- Finding: F-1, "1 S3 bucket with the public-access block disabled" (2.1, 2.2, 4.0)
+- Plan: 5 steps. Snapshot, create OAC, let exports-cdn read, Block Public Access, remove wildcard grant. 3 come from the S3 Public Access Lockdown playbook (34/34 runs), 2 are new; 4 writes, rollback in 1 call (hero, 4.0, 5.0)
+- 3.1 now asks "Should exports-cdn keep serving these files?" (the old environment question was something the estate already knew)

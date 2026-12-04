@@ -61,7 +61,7 @@ const SRV = { x: -104, y: -104, w: 58, d: 26, r: 3 };
 const SRV_H = 48;
 const SRV_FRONT = SRV.y + SRV.d;
 
-// AWS: an API panel, a tray of 41 buckets and the account switch, and three services.
+// AWS: an API panel, a tray of 41 buckets and the account switch, and the two services that read the open bucket.
 const API = { x: 2, y: -44, w: 18, d: 22, r: 2 };
 const API_H = 16;
 const COLS = 7;
@@ -81,22 +81,21 @@ const LID_TOP = CUP_TOP + LID_H;
 const PIVOT = 5.6;
 const SWING = 80;
 const PUBLIC = [3, 5];
-const ORIGIN = [1, 5]; // cdn-origin, the bucket the CDN serves from
 const SWITCH = [6, 5];
 const binAt = (i, j) => [X0 + i * PX, Y0 + j * PY];
 const [PUB_X, PUB_Y] = binAt(...PUBLIC);
 const [SW_X, SW_Y] = binAt(...SWITCH);
 const SERVICES = [
-  { key: "cdn", plan: { x: 58, y: 44, w: 24, d: 12, r: 2 }, uses: ORIGIN },
+  // The two readers of sellers-exports: batch (an EC2 job, through its IAM role) and exports-cdn (CloudFront, over the public URL).
   { key: "export", plan: { x: 95, y: 44, w: 20, d: 12, r: 2 }, uses: PUBLIC },
-  { key: "analytics", plan: { x: 121, y: 44, w: 20, d: 12, r: 2 }, uses: PUBLIC },
+  { key: "cdn", plan: { x: 120, y: 44, w: 24, d: 12, r: 2 }, uses: PUBLIC },
 ];
 const SVC_H = 11;
 // Blast radius of each option, as a zone painted on the tray.
 const ZONES = {
-  delete: { x: 92, y: 13, w: 52, d: 47, r: 6 },
+  delete: { x: 92, y: 13, w: 55, d: 47, r: 6 },
   account: { x: 35, y: -81, w: 167, d: 142, r: 6 },
-  private: { x: PUB_X - 9.5, y: PUB_Y - 9.5, w: 19, d: 19, r: 9.5 },
+  private: { x: PUB_X - 9.5, y: PUB_Y - 9.5, w: 37, d: 44, r: 8 }, // the bucket and exports-cdn
 };
 
 const P = k.fitProjection(
@@ -470,12 +469,9 @@ function services() {
       // Edge network: a dish on a short mast.
       out.push(cyl(cx, cy, 1.4, top, 3, "mid", 14), cyl(cx, cy, 4.6, top + 3, 1, "hi", 28));
       out.push(L(k.ring(cx, cy, 2.6, top + 4, P, 20), { tone: "lo" }));
-    } else if (key === "export") {
+    } else {
       // A scheduled job: a knurled timer knob.
       out.push(cyl(cx, cy, 3.6, top, 2.6, "hi", 24), L(k.knurl(cx, cy, 3.6, top + 0.5, top + 2.1, 18, P), { tone: "lo" }), L(k.lineOnTop([cx, cy], [cx + 2.6, cy - 1], top + 2.6, P), { tone: "hi", free: "end" }));
-    } else {
-      // Analytics: three bars.
-      [4, 6.4, 3].forEach((h, n) => out.push(slab({ x: plan.x + 4 + n * 4.4, y: cy - 1.6, w: 3, d: 3.2, r: 0.4 }, top, h, "hi", 2)));
     }
     out.push(D([at([plan.x + 3, plan.y + plan.d, TRAY_H + 7.6])], { size: 0.7, tone: "mid" }));
     out.push(`</g>`);
@@ -509,7 +505,7 @@ const svg = k.figureSvg({
   width: WIDTH,
   height: HEIGHT,
   label:
-    "A bench with four machines joined by cables. On the left, your device: a monitor and keyboard, and a drawer of index cards that is the local copy of the estate. At the back, the Escher server. On the right, AWS: a tray of 41 lidded buckets, an account switch and three services. One bucket's lid is open. The write line from the device to AWS opens only when the key on the device is turned.",
+    "A bench with four machines joined by cables. On the left, your device: a monitor and keyboard, and a drawer of index cards that is the local copy of the estate. At the back, the Escher server. On the right, AWS: a tray of 41 lidded buckets, an account switch, and two services that read one bucket: batch and the exports-cdn CDN. That bucket's lid is open. The write line from the device to AWS opens only when the key on the device is turned.",
   body,
 });
 
@@ -537,16 +533,16 @@ const STEPS = [
     chip: "Answer",
     h: "An answer you can check",
     p: "The row goes up, and the server turns it into interface. Every value on it points back to the estate.",
-    body: `<dl class="es-rows"><div><dt>Public</dt><dd><b>1</b> of 41 buckets</dd></div><div><dt>Bucket</dt><dd class="code">sellers-exports</dd></div><div><dt>Grants</dt><dd class="code">s3:GetObject to <em>Principal: "*"</em></dd></div><div><dt>Objects</dt><dd>~12,400</dd></div><div><dt>Source</dt><dd><i class="es-cite-i">1</i>AWS Config, bucket ACLs</dd></div></dl>`,
+    body: `<dl class="es-rows"><div><dt>Public</dt><dd><b>1</b> of 41 buckets</dd></div><div><dt>Bucket</dt><dd class="code">sellers-exports</dd></div><div><dt>Grants</dt><dd class="code">s3:GetObject to <em>Principal: "*"</em></dd></div><div><dt>Read by</dt><dd>exports-cdn, batch</dd></div><div><dt>Source</dt><dd><i class="es-cite-i">1</i>AWS Config, bucket ACLs</dd></div></dl>`,
   },
   {
     chip: "Plan",
     h: "Fixes, sized by blast radius",
     p: "Ask Escher to lock it down and the server sends back options. Each one shows what else it would touch. The write line stays locked.",
     body: `<ol class="es-opts">${[
-      ["Delete the bucket", "1 bucket, 2 services", "The export job and analytics break. ~12,400 objects are lost."],
-      ["Block public access for the account", "41 buckets, 1 CDN", "cdn-origin may stop serving the CDN."],
-      ["Make sellers-exports private", "1 bucket", "Every read came from internal roles. Presigned links keep working."],
+      ["Delete the bucket", "3 resources", "Breaks exports-cdn and batch. Can’t be undone."],
+      ["Block public access for the account", "41 resources", "Closes every bucket in prod, and exports-cdn stops serving."],
+      ["Make it private behind the CDN", "2 resources", "exports-cdn reads through origin access control. batch uses its IAM role."],
     ]
       .map(([a, b, c], i) => `<li data-opt="${i}"><p><span>${a}</span><b>${b}</b></p><small>${c}</small>${i === 2 ? '<em>Recommended</em>' : ""}</li>`)
       .join("")}</ol>`,
@@ -557,7 +553,7 @@ const STEPS = [
     p: "Turning the key opens the write line. The app runs each step on AWS with your keys and reads it back before the next one.",
     body: `<ol class="es-calls">${[
       ["Policy saved", "rollback point"],
-      ['"Principal": "*" removed', "read back"],
+      ["exports-cdn may read", "read back"],
       ["Block Public Access on", "read back"],
     ]
       .map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`)
@@ -570,6 +566,7 @@ const STEPS = [
     body: `<ol class="es-calls es-done">${[
       ["Read back from AWS", "private"],
       ["Anonymous GET", "403 Forbidden"],
+      ["GET through exports-cdn", "200 OK"],
       ["Local estate", "0 of 41 public"],
     ]
       .map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`)
@@ -777,7 +774,7 @@ function highlights(step, time) {
   if (step === 3 && time >= 0.9) bins[P_] = "hot";
   if (step === 4) {
     const o = optAt(time);
-    if (o === 0) { bins[P_] = "hot"; svc.export = "hot"; svc.analytics = "hot"; }
+    if (o === 0) { bins[P_] = "hot"; svc.export = "hot"; svc.cdn = "hot"; }
     if (o === 1) { bins.fill("hot"); sw = "hot"; svc.cdn = "hot"; }
     if (o === 2) bins[P_] = "hot";
   }
@@ -1055,7 +1052,7 @@ html.cover-full .theme-toggle{opacity:0;pointer-events:none}
 .cs .es-case b{font-size:13.5px;font-weight:500;color:var(--es-strong)}
 .cs .es-meta{display:flex;gap:6px;min-width:0;overflow:hidden}
 .cs .es-meta span{font-size:12px;color:var(--es-dim);padding:3px 9px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--es-line)}
-.cs .es-read{margin:0;font:12px/1 'Geist Mono',ui-monospace,monospace;color:var(--es-dim);white-space:nowrap}
+.cs .es-read{margin:0;font:12px/1 'Geist',Arial,sans-serif;color:var(--es-dim);white-space:nowrap}
 .cs .es-card{position:absolute;left:var(--g);top:80px;width:var(--cw);max-height:calc(100% - 80px - 100px);overflow:auto;scrollbar-width:thin;z-index:2;background:var(--es-glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:16px;padding:22px;box-shadow:inset 0 0 0 1px var(--es-line),0 20px 44px -28px #0000003d}
 .cs .es-st{display:none}
 .cs .es-st.on{display:block;animation:es-in .45s ease}
@@ -1073,22 +1070,22 @@ html.cover-full .theme-toggle{opacity:0;pointer-events:none}
 .cs .es-calls li::before{content:'';width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--es-faint);align-self:center;transition:background .3s,box-shadow .3s}
 .cs .es-calls li.on{color:var(--es-strong)}
 .cs .es-calls li.on::before{background:var(--es-strong);box-shadow:none}
-.cs .es-calls b{font:500 12px/1.4 'Geist Mono',ui-monospace,monospace;color:var(--es-dim);opacity:0;transition:opacity .3s}
+.cs .es-calls b{font:500 12px/1.4 'Geist',Arial,sans-serif;color:var(--es-dim);opacity:0;transition:opacity .3s}
 .cs .es-calls li.on b{opacity:1;color:var(--es-txt)}
-.cs .es-foot{margin:12px 0 0;font:12px 'Geist Mono',ui-monospace,monospace;color:var(--es-dim)}
+.cs .es-foot{margin:12px 0 0;font:12px 'Geist',Arial,sans-serif;color:var(--es-dim)}
 .cs .es-rows{margin:0;font-size:14px;line-height:1.45}
 .cs .es-rows div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--es-line);opacity:0;transform:translateY(3px);transition:opacity .35s,transform .35s}
 .cs .es-rows div.on{opacity:1;transform:none}
 .cs .es-rows div:last-child{border-bottom:0}
 .cs .es-rows dt{color:var(--es-dim)}
 .cs .es-rows dd{margin:0;color:var(--es-strong)}
-.cs .es-rows dd.code{font:12.5px/1.55 'Geist Mono',ui-monospace,monospace}
+.cs .es-rows dd.code{font:12.5px/1.55 'Geist',Arial,sans-serif}
 .cs .es-rows em{font-style:normal;color:var(--es-red)}
 .cs .es-rows b{font-weight:500;color:var(--es-red)}
 .cs .es-cite-i{display:inline-grid;place-items:center;width:16px;height:16px;margin-right:6px;border-radius:50%;background:var(--es-strong);color:var(--es-bg);font:500 10px/1 'Geist',Arial,sans-serif;font-style:normal;vertical-align:1px}
 .cs .es-win{border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--es-line)}
-.cs .es-tab{margin:0;padding:8px 14px;font:12px 'Geist Mono',ui-monospace,monospace;color:var(--es-dim);border-bottom:1px solid var(--es-line)}
-.cs .es-code{list-style:none;margin:0;padding:10px 0 12px;font:12px/1.8 'Geist Mono',ui-monospace,monospace;color:var(--es-strong)}
+.cs .es-tab{margin:0;padding:8px 14px;font:12px 'Geist',Arial,sans-serif;color:var(--es-dim);border-bottom:1px solid var(--es-line)}
+.cs .es-code{list-style:none;margin:0;padding:10px 0 12px;font:12px/1.8 'Geist',Arial,sans-serif;color:var(--es-strong)}
 .cs .es-code li{padding:0 14px;opacity:0;transition:opacity .3s}
 .cs .es-code li.on{opacity:1}
 .cs .es-code .n{display:inline-block;width:18px;color:var(--es-dim)}
@@ -1099,7 +1096,7 @@ html.cover-full .theme-toggle{opacity:0;pointer-events:none}
 .cs .es-opts li.on{opacity:.6}
 .cs .es-opts li.hi{opacity:1;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--es-red) 45%,transparent);background:color-mix(in srgb,var(--es-red) 5%,transparent)}
 .cs .es-opts p{display:flex;justify-content:space-between;gap:10px;margin:0;font-size:13.5px;color:var(--es-strong)}
-.cs .es-opts b{font:500 11.5px/1.5 'Geist Mono',ui-monospace,monospace;color:var(--es-red);white-space:nowrap}
+.cs .es-opts b{font:500 11.5px/1.5 'Geist',Arial,sans-serif;color:var(--es-red);white-space:nowrap}
 .cs .es-opts small{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--es-dim)}
 .cs .es-opts em{position:absolute;right:12px;bottom:10px;font:500 11px/1 'Geist',Arial,sans-serif;font-style:normal;color:var(--es-strong);opacity:0;transition:opacity .35s}
 .cs .es-opts li.hi em{opacity:1}
@@ -1118,7 +1115,7 @@ html.cover-full .theme-toggle{opacity:0;pointer-events:none}
 .cs .es-tag{position:absolute;left:0;top:0;font-size:12px;font-weight:500;line-height:1;padding:5px 9px;border-radius:7px;white-space:nowrap;color:var(--es-strong);background:var(--es-glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px var(--es-line),0 4px 12px -6px #0000002e;opacity:0;transition:opacity .35s}
 .cs .es-tag.on{opacity:1}
 .cs .es-tag.red{color:var(--es-red);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--es-red) 35%,transparent),0 4px 12px -6px #0000002e}
-.cs .es-msg-chip{position:absolute;left:0;top:0;font:500 11px/1 'Geist Mono',ui-monospace,monospace;padding:5px 8px;border-radius:999px;white-space:nowrap;color:var(--es-bg);background:var(--es-strong);box-shadow:0 4px 12px -6px #00000059;opacity:0;transition:opacity .2s}
+.cs .es-msg-chip{position:absolute;left:0;top:0;font:500 11px/1 'Geist',Arial,sans-serif;padding:5px 8px;border-radius:999px;white-space:nowrap;color:var(--es-bg);background:var(--es-strong);box-shadow:0 4px 12px -6px #00000059;opacity:0;transition:opacity .2s}
 .cs .es-msg-chip.on{opacity:1}
 .cs .es-hint{position:absolute;right:var(--g);bottom:92px;z-index:2;display:flex;align-items:center;gap:8px;margin:0;padding:7px 13px;border-radius:999px;background:var(--es-glass);box-shadow:inset 0 0 0 1px var(--es-line);font-size:12.5px;color:var(--es-dim);opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s;pointer-events:none}
 .cs .es-hint svg{width:15px;height:15px}
@@ -1150,7 +1147,7 @@ html.cover-full .theme-toggle{opacity:0;pointer-events:none}
   --anatomy-lit-top:#ffffff;--anatomy-lit-shade:#e9e9e6;
   --anatomy-hi:#1d1c1b;--anatomy-mid:#6e6e72;--anatomy-lo:#9c9ca0;--anatomy-faint:#c6c6c8;--anatomy-lit:#000000;--anatomy-weight:.75px;
   --anatomy-halo:#00000033;--anatomy-halo-opacity:.3;--anatomy-dot:#26262a;--anatomy-red:#e5484d;
-  --anatomy-text:#57575a;--anatomy-muted:#8c8c90;--anatomy-mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace
+  --anatomy-text:#57575a;--anatomy-muted:#8c8c90;--anatomy-mono:"Geist",Arial,sans-serif
 }
 .es-stage.iso[data-theme="dark"]{
   --anatomy-card:#161616;--anatomy-paper:#161616;--anatomy-face:#202020;--anatomy-top:#212121;
@@ -1206,7 +1203,7 @@ html.cover-full .theme-toggle{opacity:0;pointer-events:none}
 .es-stage .es-cord{stroke-width:1.1px}
 .es-stage .es-bus{stroke-width:1.8px}
 .es-stage .es-edge{stroke-width:1.2px;transition:stroke .3s}
-.es-stage svg[data-opt="0"] .es-edge:is([data-e="export"],[data-e="analytics"]),.es-stage svg[data-opt="1"] .es-edge[data-e="cdn"]{stroke:var(--anatomy-red)}
+.es-stage svg[data-opt="0"] .es-edge:is([data-e="export"],[data-e="cdn"]),.es-stage svg[data-opt="1"] .es-edge[data-e="cdn"]{stroke:var(--anatomy-red)}
 .es-stage .es-pulse{fill:var(--anatomy-hi)}
 .es-stage .es-pulse[data-cable="write"]{fill:var(--anatomy-red)}
 .es-stage .es-void{fill:var(--anatomy-shade-0)}
@@ -1271,6 +1268,7 @@ writeFileSync(join(OUT, "hero.js"), live);
 const pagePath = join(OUT, "index.html");
 const page = readFileSync(pagePath, "utf8");
 const marked = /<!--ill:hero-->[\s\S]*?<!--\/ill:hero-->/;
-if (!marked.test(page)) throw new Error("index.html has no <!--ill:hero--> markers");
-writeFileSync(pagePath, page.replace(marked, () => story));
+// The scroll hero was retired from the page in round 9; without markers, only the side files are written.
+if (marked.test(page)) writeFileSync(pagePath, page.replace(marked, () => story));
+else console.log("index.html has no <!--ill:hero--> markers; page left as is");
 console.log("wrote hero.css, hero.js and the story in index.html", { paths: (svg.match(/<path/g) || []).length, kb: Math.round(svg.length / 1024) });

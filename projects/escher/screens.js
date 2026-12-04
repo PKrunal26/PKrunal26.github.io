@@ -74,7 +74,7 @@
     var rootEl = $('.st-root', fig);
     var done = $('[data-c="done"]', fig), wait = $('[data-c="wait"]', fig);
     var T = timers(), started = false;
-    var refs = { root: ['lead', 'head', 'drivers', 'take', 'next'], drivers: ['driver', 'kind', 'amount'], next: ['f1', 'f2'] };
+    var refs = { root: ['lead', 'head', 'readers', 'take', 'next'], readers: ['reader', 'via', 'effect'], next: ['f1', 'f2'] };
     function parts(k) { return $$('[data-k="' + k + '"]', rootEl.parentNode).filter(function (n) { return !n.matches('li'); }); }
     function reset() {
       T.clear();
